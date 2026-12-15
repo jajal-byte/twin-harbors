@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TWIN HARBORS — The Night Ferry Ledger</title>
+  <style>
+    :root {
+      --ink-deep: #09111f;
+      --ink-night: #0e1a2e;
+      --ink-text: #132136;
+      --ink-muted: #4a5c74;
+      --teal-dark: #0e3c4a;
+      --teal-mid: #155466;
+      --teal-light: #1f7082;
+      --paper-bg: #f3ead8;
+      --paper-panel: #eae0ca;
+      --paper-edge: #d4c3a3;
+      --paper-rule: #bca680;
+      --amber: #f0a51f;
+      --amber-bright: #ffbe3d;
+      --danger-red: #c93c3c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 0%, #152842 0%, #09111f 100%);
+      color: var(--ink-text);
+      font-family: Georgia, "Times New Roman", serif;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .viewport-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 16px;
+    }
+
+    .ledger-book {
+      width: 100%;
+      max-width: 1248px;
+      height: 100%;
+      max-height: 776px;
+      background:
+        linear-gradient(180deg, #f6efe0 0%, var(--paper-bg) 50%, #ede2cc 100%);
+      border: 2px solid var(--paper-rule);
+      border-radius: 6px;
+      box-shadow:
+        0 18px 46px rgba(4, 10, 20, 0.72),
+        inset 0 0 0 4px var(--paper-panel),
+        inset 0 0 0 5px var(--paper-rule);
+      display: flex;
+      flex-direction: column;
+      padding: 12px 18px 10px;
+      position: relative;
+    }
+
+    /* Top HUD / Ledger Masthead */
+    .ledger-header {
+      display: grid;
+      grid-template-columns: 0.98fr 1.42fr 1.15fr;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 2px double var(--paper-rule);
+      flex-shrink: 0;
+    }
+
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--ink-text);
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .scene-tabs {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .scene-tab {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border: 1px solid var(--paper-rule);
+      background: var(--paper-panel);
+      color: var(--ink-muted);
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .scene-tab.active {
+      background: var(--ink-text);
+      color: var(--paper-bg);
+      border-color: var(--ink-text);
+    }
+
+    .scene-tab.locked {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Center Counter */
+    .hud-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2px 10px;
+      border-left: 1px solid var(--paper-edge);
+      border-right: 1px solid var(--paper-edge);
+    }
+
+    .hud-counter {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--ink-text);
+      background: var(--paper-panel);
+      border: 2px solid var(--ink-text);
+      border-radius: 3px;
+      padding: 4px 14px;
+      line-height: 1.15;
+      white-space: nowrap;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    .hud-meta {
+      display: flex;
+      gap: 16px;
+      margin-top: 5px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+    }
+
+    /* Right Timer & Controls */
+    .hud-right {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-end;
+    }
+
+    .timer-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .timer-label {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .timer-track {
+      flex: 1;
+      height: 15px;
+      background: #dfd2b8;
+      border: 1.5px solid var(--ink-text);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--teal-dark), var(--teal-light));
+      transition: width 0.12s linear;
+    }
+
+    .timer-fill.warning {
+      background: linear-gradient(90deg, #c97d10, var(--amber-bright));
+    }
+
+    .timer-fill.critical {
+      background: linear-gradient(90deg, #9c2424, var(--danger-red));
+    }
+
+    .timer-clock {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 18px;
+      font-weight: 800;
+      min-width: 52px;
+      text-align: right;
+      color: var(--ink-text);
+    }
+
+    .timer-clock.warning {
+      color: #b87308;
+    }
+
+    .timer-clock.critical {
+      color: var(--danger-red);
+    }
+
+    .controls-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .ledger-btn {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 5px 9px;
+      border: 1.5px solid var(--ink-text);
+      background: var(--paper-bg);
+      color: var(--ink-text);
+      border-radius: 3px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .ledger-btn:hover:not(:disabled) {
+      background: var(--ink-text);
+      color: var(--paper-bg);
+    }
+
+    .ledger-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Main Side-by-Side Ledger Spread */
+    .ledger-spread {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      padding: 10px 0 8px;
+      position: relative;
+    }
+
+    /* Subtle center book crease */
+    .ledger-spread::before {
+      content: "";
+      position: absolute;
+      top: 10px;
+      bottom: 8px;
+      left: 50%;
+      width: 2px;
+      transform: translateX(-50%);
+      background: linear-gradient(
+        180deg,
+        transparent 0%,
+        rgba(140, 118, 86, 0.4) 12%,
+        rgba(140, 118, 86, 0.45) 88%,
+        transparent 100%
+      );
+      pointer-events: none;
+    }
+
+    .panel-frame {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: var(--paper-panel);
+      border: 1.5px solid var(--paper-rule);
+      border-radius: 4px;
+      padding: 6px 8px 8px;
+      box-shadow: inset 0 1px 3px rgba(19, 33, 54, 0.08);
+    }
+
+    .panel-plate {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px 5px;
+      border-bottom: 1.5px solid var(--paper-rule);
+      margin-bottom: 6px;
+      flex-shrink: 0;
+    }
+
+    .plate-name {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      color: var(--paper-bg);
+      background: var(--ink-text);
+      padding: 2px 11px;
+      border-radius: 2px;
+      line-height: 1.2;
+    }
+
+    .plate-note {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .canvas-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--ink-deep);
+      border: 2px solid var(--ink-text);
+      border-radius: 2px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .scene-canvas {
+      display: block;
+      aspect-ratio: 580 / 540;
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    /* Footer */
+    .ledger-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 7px;
+      border-top: 1px solid var(--paper-rule);
+      font-family: "Courier New", Courier, monospace;
+      font-size: 11px;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+
+    .footer-scene {
+      font-weight: 700;
+      color: var(--ink-text);
+    }
+
+    /* Ledger Overlays: Complete Summary & Timeout Reveal */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 17, 31, 0.56);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      border-radius: 5px;
+    }
+
+    .modal-backdrop[hidden],
+    .complete-card[hidden],
+    .timeout-bar[hidden] {
+      display: none;
+    }
+
+    .complete-card {
+      width: 440px;
+      max-width: 90%;
+      background: linear-gradient(180deg, #f7f0e1 0%, var(--paper-bg) 100%);
+      border: 2px solid var(--ink-text);
+      box-shadow:
+        0 20px 44px rgba(5, 11, 22, 0.7),
+        inset 0 0 0 4px var(--paper-panel),
+        inset 0 0 0 5px var(--paper-rule);
+      border-radius: 5px;
+      padding: 22px 26px 20px;
+      text-align: center;
+      color: var(--ink-text);
+    }
+
+    .complete-folio {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--teal-mid);
+      margin-bottom: 4px;
+    }
+
+    .complete-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--ink-text);
+      padding-bottom: 10px;
+      border-bottom: 2px double var(--paper-rule);
+    }
+
+    .complete-stars {
+      font-size: 32px;
+      letter-spacing: 0.22em;
+      margin: 12px 0 14px;
+      line-height: 1;
+    }
+
+    .complete-stars .star-filled {
+      color: var(--ink-text);
+    }
+
+    .complete-stars .star-empty {
+      color: var(--paper-rule);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 14px;
+      margin-bottom: 16px;
+      text-align: left;
+      background: var(--paper-panel);
+      border: 1px solid var(--paper-rule);
+      border-radius: 3px;
+      padding: 12px 14px;
+      font-family: "Courier New", Courier, monospace;
+    }
+
+    .summary-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .summary-row.full-span {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-top: 8px;
+      margin-top: 4px;
+      border-top: 1px solid var(--paper-rule);
+    }
+
+    .summary-label {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    .summary-val {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-text);
+    }
+
+    .summary-row.full-span .summary-val {
+      font-size: 20px;
+      color: var(--teal-dark);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .ledger-btn.primary {
+      background: var(--ink-text);
+      color: var(--paper-bg);
+    }
+
+    .ledger-btn.primary:hover:not(:disabled) {
+      background: var(--teal-dark);
+      border-color: var(--teal-dark);
+    }
+
+    .timeout-bar {
+      position: absolute;
+      left: 50%;
+      bottom: 44px;
+      transform: translateX(-50%);
+      z-index: 20;
+      background: var(--paper-bg);
+      border: 2px solid var(--danger-red);
+      box-shadow: 0 10px 28px rgba(5, 11, 22, 0.65);
+      border-radius: 4px;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      white-space: nowrap;
+    }
+
+    .timeout-stats {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--danger-red);
+    }
+  </style>
+</head>
+<body>
+  <div class="viewport-wrap">
+    <main class="ledger-book" id="ledger-book">
+      <header class="ledger-header">
+        <div class="brand-block">
+          <div class="brand-title">TWIN HARBORS</div>
+          <div class="brand-sub">The Night Ferry Ledger</div>
+          <div class="scene-tabs" id="scene-tabs">
+            <button type="button" class="scene-tab active" data-scene="0">1. HARBOR</button>
+            <button type="button" class="scene-tab locked" data-scene="1" disabled>2. MARKET</button>
+            <button type="button" class="scene-tab locked" data-scene="2" disabled>3. OBSERVATORY</button>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="hud-counter" id="hud-counter">0/7 FOUND - 7 REMAIN</div>
+          <div class="hud-meta">
+            <span id="hud-score">SCORE 0</span>
+            <span id="hud-streak">STREAK 0</span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="timer-row">
+            <span class="timer-label">DEPARTURE</span>
+            <div class="timer-track">
+              <div class="timer-fill" id="timer-fill"></div>
+            </div>
+            <span class="timer-clock" id="timer-clock">2:00</span>
+          </div>
+          <div class="controls-row">
+            <button type="button" class="ledger-btn" id="btn-hint">HINT (3) [H]</button>
+            <button type="button" class="ledger-btn" id="btn-restart">RESTART [R]</button>
+            <button type="button" class="ledger-btn" id="btn-mute" aria-pressed="false">SFX ON [M]</button>
+          </div>
+        </div>
+      </header>
+
+      <section class="ledger-spread" aria-label="Spot the difference panels">
+        <div class="panel-frame" id="panel-ledger">
+          <div class="panel-plate">
+            <span class="plate-name">LEDGER</span>
+            <span class="plate-note">ARCHIVE RECORD</span>
+          </div>
+          <div class="canvas-stage">
+            <canvas id="canvas-ledger" class="scene-canvas" width="580" height="540"></canvas>
+          </div>
+        </div>
+
+        <div class="panel-frame" id="panel-tonight">
+          <div class="panel-plate">
+            <span class="plate-name">TONIGHT</span>
+            <span class="plate-note">LIVE WATCH</span>
+          </div>
+          <div class="canvas-stage">
+            <canvas id="canvas-tonight" class="scene-canvas" width="580" height="540"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <footer class="ledger-footer">
+        <span class="footer-scene" id="scene-subtitle">FOLIO I · Dawn Harbor — Berth 4</span>
+        <span>CLICK EITHER PANEL TO MARK DIFFERENCES · [H] HINT · [R] RESTART · [M] MUTE · [1-3] SCENE</span>
+      </footer>
+
+      <div class="modal-backdrop" id="modal-backdrop" hidden>
+        <div class="complete-card" id="modal-complete" hidden role="dialog" aria-modal="true">
+          <div class="complete-folio" id="complete-folio">FOLIO I · LEDGER VERIFIED</div>
+          <h2 class="complete-title" id="complete-title">DAWN HARBOR COMPLETE</h2>
+          <div class="complete-stars" id="complete-stars">&#9733;&#9733;&#9733;</div>
+          <div class="summary-grid">
+            <div class="summary-row">
+              <span class="summary-label">TIME TAKEN</span>
+              <span class="summary-val" id="complete-time">0m 42s</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label">CLICK ACCURACY</span>
+              <span class="summary-val" id="complete-accuracy">100%</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label">HINTS USED</span>
+              <span class="summary-val" id="complete-hints">0 / 3</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label">TIME BONUS</span>
+              <span class="summary-val" id="complete-bonus">+624</span>
+            </div>
+            <div class="summary-row full-span">
+              <span class="summary-label">TOTAL LEDGER SCORE</span>
+              <span class="summary-val" id="complete-score">2450</span>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="ledger-btn" id="btn-replay-scene">REPLAY SCENE</button>
+            <button type="button" class="ledger-btn primary" id="btn-next-scene">NEXT SCENE &rarr;</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeout-bar" id="modal-timeout" hidden role="alert">
+        <span class="timeout-stats" id="timeout-stats">FERRY DEPARTED · REMAINING PULSING</span>
+        <button type="button" class="ledger-btn primary" id="btn-retry-timeout">RETRY SCENE [R]</button>
+      </div>
+    </main>
+  </div>
+
+  <script src="src/config.js"></script>
+  <script src="src/scenes-harbor.js"></script>
+  <script src="src/scenes-market.js"></script>
+  <script src="src/scenes-observatory.js"></script>
+  <script src="src/scene-render.js"></script>
+  <script src="src/differences.js"></script>
+  <script src="src/input-marks.js"></script>
+  <script src="src/hints.js"></script>
+  <script src="src/hud-timer.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/shots.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
