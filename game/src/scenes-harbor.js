@@ -14,12 +14,13 @@
     seed: 101,
     horizonY: 278,
     backdrop: {
-      skyTop: '#08101e',
-      skyMid: '#12223a',
-      skyHorizon: '#244b5c',
-      waterTop: '#164c5c',
-      waterMid: '#0f3947',
-      waterBottom: '#08222c',
+      skyTop: '#1d3a44',
+      skyMid: '#2a4d54',
+      skyHorizon: '#3f5d5c',
+      horizonGlow: 'rgba(214, 166, 98, 0.3)',
+      waterTop: '#265c66',
+      waterMid: '#1b4752',
+      waterBottom: '#11323b',
       mistAlpha: 0.24
     },
     elements: [
@@ -45,7 +46,8 @@
         radius: 24,
         phase: 0.38,
         color: '#f4eedb',
-        haloColor: 'rgba(220, 232, 232, 0.16)',
+        cutColor: '#22424c',
+        haloColor: 'rgba(240, 232, 206, 0.18)',
         scale: 1
       },
       {
@@ -57,7 +59,7 @@
         y: 72,
         width: 118,
         height: 20,
-        color: 'rgba(34, 62, 84, 0.65)',
+        color: 'rgba(62, 96, 98, 0.5)',
         scale: 1
       },
       {
@@ -69,7 +71,7 @@
         y: 118,
         width: 130,
         height: 22,
-        color: 'rgba(38, 70, 92, 0.55)',
+        color: 'rgba(68, 102, 102, 0.46)',
         scale: 1
       },
       {
@@ -79,7 +81,7 @@
         layer: 3,
         x: 0,
         y: 278,
-        color: '#0e1d30',
+        color: '#1b343e',
         points: [
           [0, 278], [0, 224], [62, 212], [134, 228], [218, 218],
           [308, 240], [404, 214], [492, 224], [580, 206], [580, 278]
@@ -92,7 +94,7 @@
         layer: 4,
         x: 0,
         y: 278,
-        color: '#13263d',
+        color: '#223e48',
         points: [
           [0, 278], [0, 246], [96, 238], [186, 250], [282, 256],
           [378, 248], [468, 236], [580, 244], [580, 278]
@@ -105,11 +107,11 @@
         layer: 5,
         x: 78,
         y: 278,
-        height: 122,
-        baseWidth: 30,
-        bodyColor: '#eae1cd',
-        stripeColor: '#9e4c46',
-        roofColor: '#1a2e47',
+        height: 128,
+        baseWidth: 36,
+        bodyColor: '#f2e8d2',
+        stripeColor: '#c84b36',
+        roofColor: '#213c47',
         beamDir: 1,
         lit: true,
         reflection: true,
@@ -124,9 +126,9 @@
         y: 204,
         width: 108,
         height: 82,
-        wallColor: '#1d324d',
-        roofColor: '#2d4666',
-        trimColor: '#c9bfa8',
+        wallColor: '#24414d',
+        roofColor: '#345561',
+        trimColor: '#dfd3b8',
         roofStyle: 'gable',
         chimney: true,
         reflection: true
@@ -192,13 +194,13 @@
         name: 'Berth Signboard',
         type: 'sign',
         layer: 7,
-        x: 186,
-        y: 258,
-        width: 48,
-        height: 18,
+        x: 180,
+        y: 254,
+        width: 56,
+        height: 22,
         text: 'BERTH 4',
-        bgColor: '#efe5cf',
-        borderColor: '#142338',
+        bgColor: '#f3ead6',
+        borderColor: '#12202b',
         textColor: '#132136'
       },
       {
@@ -210,8 +212,10 @@
         y: 288,
         height: 86,
         boomLength: 62,
-        color: '#344f6e',
-        accentColor: '#d9ceb8',
+        color: '#3b5d69',
+        accentColor: '#e4d8be',
+        rigging: true,
+        hangingCrate: true,
         flipX: false,
         scale: 1
       },
@@ -224,10 +228,12 @@
         y: 330,
         width: 326,
         deckHeight: 16,
-        pilingCount: 6,
-        deckColor: '#373b4a',
-        beamColor: '#222836',
-        highlightColor: '#677487'
+        pilingCount: 9,
+        crossBracing: true,
+        pilingReflections: true,
+        deckColor: '#453d36',
+        beamColor: '#272a2e',
+        highlightColor: '#8c7f6c'
       },
       {
         id: 'pier-lamp-left',
@@ -285,24 +291,24 @@
         layer: 8,
         x: 40,
         y: 330,
-        height: 44,
-        flagColor: '#b35750',
-        poleColor: '#d8ceb8',
+        height: 46,
+        flagColor: '#c84b36',
+        poleColor: '#e4d8be',
         flipX: false
       },
       {
         id: 'night-ferry',
-        name: 'The Night Ferry',
+        name: 'Harbor Ferry',
         type: 'ferry',
         layer: 8,
         x: 432,
         y: 326,
         width: 196,
         height: 68,
-        hullColor: '#172940',
-        stripeColor: '#b35750',
-        cabinColor: '#ede4cf',
-        funnelColor: '#26415e',
+        hullColor: '#1e3742',
+        stripeColor: '#c84b36',
+        cabinColor: '#f2e8d2',
+        funnelColor: '#2e505e',
         windowLit: true,
         flipX: false,
         reflection: true,
@@ -314,11 +320,11 @@
         type: 'skiff',
         layer: 9,
         x: 170,
-        y: 444,
+        y: 418,
         width: 112,
-        hullColor: '#26465c',
-        trimColor: '#eae0cb',
-        sailColor: '#d9d0bc',
+        hullColor: '#264b59',
+        trimColor: '#efe4cc',
+        sailColor: '#e4d8be',
         flipX: false,
         reflection: true,
         scale: 1
@@ -329,12 +335,12 @@
         type: 'buoy',
         layer: 9,
         x: 492,
-        y: 446,
-        color: '#a84f48',
-        trimColor: '#efe6d1',
+        y: 424,
+        color: '#c84b36',
+        trimColor: '#f3ead6',
         lit: true,
         reflection: true,
-        scale: 1
+        scale: 1.32
       },
       {
         id: 'dawn-gulls',
@@ -345,8 +351,19 @@
         y: 112,
         count: 3,
         spread: 34,
-        color: '#e6dfd0',
+        color: '#ebe4d4',
         scale: 1
+      },
+      // Foreground quay strip along bottom edge (reuses foreground-quay without ferry prow)
+      {
+        id: 'harbor-foreground-quay',
+        name: 'Foreground Harbor Quay Strip',
+        type: 'foreground-quay',
+        layer: 12,
+        y: 484,
+        bollards: [152, 306, 444],
+        showFerryProw: false,
+        waterReflections: true
       }
     ],
     differences: [
@@ -356,10 +373,32 @@
         kind: 'color',
         label: 'Lighthouse stripe color',
         changes: {
-          stripeColor: '#376c75'
+          stripeColor: '#24858c'
         },
-        zone: { x: 78, y: 220, rx: 28, ry: 44 },
-        marker: { x: 78, y: 222, r: 30 }
+        zone: { x: 78, y: 218, rx: 30, ry: 46 },
+        marker: { x: 78, y: 220, r: 30 }
+      },
+      {
+        id: 'harbor-buoy-missing',
+        targetId: 'channel-buoy',
+        kind: 'missing',
+        label: 'Channel bell buoy missing',
+        changes: {
+          hidden: true
+        },
+        zone: { x: 492, y: 414, rx: 32, ry: 38 },
+        marker: { x: 492, y: 414, r: 32 }
+      },
+      {
+        id: 'harbor-berth-sign',
+        targetId: 'customs-sign',
+        kind: 'sign-text',
+        label: 'Berth number changed',
+        changes: {
+          text: 'BERTH 7'
+        },
+        zone: { x: 208, y: 265, rx: 34, ry: 20 },
+        marker: { x: 208, y: 265, r: 28 }
       },
       {
         id: 'harbor-customs-window',
@@ -371,17 +410,6 @@
         },
         zone: { x: 186, y: 232, rx: 20, ry: 22 },
         marker: { x: 186, y: 232, r: 22 }
-      },
-      {
-        id: 'harbor-berth-sign',
-        targetId: 'customs-sign',
-        kind: 'sign-text',
-        label: 'Berth number changed',
-        changes: {
-          text: 'BERTH 7'
-        },
-        zone: { x: 210, y: 267, rx: 32, ry: 18 },
-        marker: { x: 210, y: 267, r: 28 }
       },
       {
         id: 'harbor-gulls-count',
@@ -402,8 +430,8 @@
         changes: {
           flipX: true
         },
-        zone: { x: 40, y: 300, rx: 30, ry: 28 },
-        marker: { x: 40, y: 298, r: 26 }
+        zone: { x: 40, y: 298, rx: 30, ry: 28 },
+        marker: { x: 40, y: 296, r: 26 }
       },
       {
         id: 'harbor-skiff-reflection',
@@ -413,19 +441,8 @@
         changes: {
           reflection: false
         },
-        zone: { x: 170, y: 462, rx: 58, ry: 34 },
-        marker: { x: 170, y: 468, r: 34 }
-      },
-      {
-        id: 'harbor-buoy-missing',
-        targetId: 'channel-buoy',
-        kind: 'missing',
-        label: 'Channel bell buoy missing',
-        changes: {
-          hidden: true
-        },
-        zone: { x: 492, y: 438, rx: 28, ry: 34 },
-        marker: { x: 492, y: 438, r: 30 }
+        zone: { x: 170, y: 438, rx: 58, ry: 34 },
+        marker: { x: 170, y: 442, r: 34 }
       }
     ]
   };

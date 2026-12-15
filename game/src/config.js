@@ -4,8 +4,8 @@
   var TH = (global.TwinHarbors = global.TwinHarbors || {});
 
   TH.CONFIG = {
-    title: 'TWIN HARBORS',
-    subtitle: 'The Night Ferry Ledger',
+    title: "FERRYMAN'S LEDGER",
+    subtitle: '3 Plates · 29 Differences (7+10+12)',
 
     // Logical drawing coordinates for each panel canvas (1280x800 layout)
     panelWidth: 580,
@@ -24,26 +24,27 @@
     timeBonusPerSec: 8,
 
     // Strict palette contract:
-    // - Ink-navy night, teal water, cream ledger-paper frame/HUD
+    // - Archival twilight teal-slate sky, ochre/vermilion accents, warm gaslamp pools, cream ledger-paper frame/HUD
     // - Amber reserved EXCLUSIVELY for found markers, hint pulse, critical timer
     palette: {
-      // Ink-navy night tones
-      inkDeep: '#09111f',
-      inkNight: '#0e1a2e',
-      inkMid: '#162742',
-      inkSlate: '#223859',
-      inkMuted: '#344f73',
-      inkSteel: '#4e6b8f',
+      // Archival twilight teal-slate tones
+      inkDeep: '#132730',
+      inkNight: '#1d3a44',
+      inkMid: '#294b54',
+      inkSlate: '#355961',
+      inkMuted: '#4c6d73',
+      inkSteel: '#68878b',
 
-      // Teal water & coastal mist tones
-      waterDeep: '#092833',
-      waterDark: '#0e3c4a',
-      waterMid: '#155466',
-      waterLight: '#1f7082',
-      waterFoam: '#4aa0ad',
-      mistTeal: '#285769',
+      // Teal-slate water & coastal mist tones
+      waterDeep: '#12323c',
+      waterDark: '#1a4551',
+      waterMid: '#245b68',
+      waterLight: '#327480',
+      waterFoam: '#6cb5ba',
+      mistTeal: '#46747a',
+      horizonOchre: '#8a6f4c',
 
-      // Cream ledger-paper & cool-ivory scene highlights (non-amber!)
+      // Cream ledger-paper & warm ivory scene highlights (non-amber!)
       paperBg: '#f3ead8',
       paperPanel: '#ebe0ca',
       paperEdge: '#d6c5a5',
@@ -51,15 +52,18 @@
       inkText: '#132136',
       inkSubtle: '#4b5d75',
 
-      // Scene accents (strictly non-amber so amber UI stands out unmistakably)
-      ivoryGlow: '#f6f0dc',
-      pearlLight: '#dce8e8',
-      coralMuted: '#b85a52',
-      brickMuted: '#8f4844',
-      sageMuted: '#4e7d73',
-      slateRoof: '#2c415e',
-      woodDark: '#2a2b36',
-      woodMid: '#45434f',
+      // Scene accents (archival ochre, vermilion, sage-teal, warm gaslamp ivory)
+      ivoryGlow: '#f8efd6',
+      gaslampWarm: '#f5e4bc',
+      pearlLight: '#dceae8',
+      vermilion: '#c84b36',
+      ochre: '#c99345',
+      coralMuted: '#c25242',
+      brickMuted: '#99463c',
+      sageMuted: '#3b7e79',
+      slateRoof: '#2e4a56',
+      woodDark: '#2c2928',
+      woodMid: '#4d443d',
 
       // Reserved UI signal colors ONLY:
       amber: '#f0a51f',
@@ -73,7 +77,7 @@
   // Central scene manifest (order & metadata); full element lists register via scenes-*.js
   TH.CONFIG.sceneManifest = [
     { id: 'harbor', order: 1, shortLabel: '1. HARBOR', folio: 'FOLIO I', expectedDiffs: 7 },
-    { id: 'market', order: 2, shortLabel: '2. MARKET', folio: 'FOLIO II', expectedDiffs: 10 },
+    { id: 'market', order: 2, shortLabel: '2. LANTERN MARKET', folio: 'FOLIO II', expectedDiffs: 10 },
     { id: 'observatory', order: 3, shortLabel: '3. OBSERVATORY', folio: 'FOLIO III', expectedDiffs: 12 }
   ];
 

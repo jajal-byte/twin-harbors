@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TWIN HARBORS — The Night Ferry Ledger</title>
+  <title>FERRYMAN'S LEDGER — Harbor &amp; Canal Watch</title>
   <style>
     :root {
       --ink-deep: #09111f;
@@ -262,6 +262,58 @@
       cursor: not-allowed;
     }
 
+    /* Diegetic Ledger Stamp Bar */
+    .ledger-stamp-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 5px 4px 4px;
+      border-bottom: 1px solid var(--paper-rule);
+      flex-shrink: 0;
+    }
+
+    .stamp-strip-label {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .stamp-boxes {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+    }
+
+    .stamp-box {
+      min-width: 24px;
+      height: 19px;
+      padding: 0 4px;
+      border: 1.5px solid var(--paper-rule);
+      border-radius: 2px;
+      background: var(--paper-panel);
+      color: var(--ink-muted);
+      font-family: "Courier New", Courier, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .stamp-box.found {
+      background: #c84b36;
+      border-color: #8f2d1d;
+      color: #f6eedb;
+      box-shadow: inset 0 0 0 1px rgba(246, 238, 219, 0.35);
+    }
+
     /* Main Side-by-Side Ledger Spread */
     .ledger-spread {
       flex: 1;
@@ -269,7 +321,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 20px;
-      padding: 10px 0 8px;
+      padding: 8px 0 6px;
       position: relative;
     }
 
@@ -425,10 +477,17 @@
       border-bottom: 2px double var(--paper-rule);
     }
 
+    .complete-rank-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      margin: 10px 0 10px;
+    }
+
     .complete-stars {
-      font-size: 32px;
-      letter-spacing: 0.22em;
-      margin: 12px 0 14px;
+      font-size: 30px;
+      letter-spacing: 0.18em;
       line-height: 1;
     }
 
@@ -438,6 +497,68 @@
 
     .complete-stars .star-empty {
       color: var(--paper-rule);
+    }
+
+    .complete-grade-badge {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 2.5px solid #c84b36;
+      background: #f6eedb;
+      box-shadow: inset 0 0 0 2px rgba(200, 75, 54, 0.25);
+      color: #c84b36;
+      line-height: 1;
+    }
+
+    .complete-grade-label {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+    }
+
+    .complete-grade-letter {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 24px;
+      font-weight: 800;
+      margin-top: 1px;
+    }
+
+    .folio-progression {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .folio-stamp {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      padding: 4px 8px;
+      border-radius: 2px;
+      border: 1.5px solid var(--paper-rule);
+      background: var(--paper-panel);
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .folio-stamp.done {
+      background: #c84b36;
+      border-color: #8f2d1d;
+      color: #f6eedb;
+    }
+
+    .folio-stamp.next {
+      background: var(--ink-text);
+      border-color: var(--ink-text);
+      color: var(--paper-bg);
     }
 
     .summary-grid {
@@ -534,11 +655,11 @@
     <main class="ledger-book" id="ledger-book">
       <header class="ledger-header">
         <div class="brand-block">
-          <div class="brand-title">TWIN HARBORS</div>
-          <div class="brand-sub">The Night Ferry Ledger</div>
+          <div class="brand-title">FERRYMAN'S LEDGER</div>
+          <div class="brand-sub">3 Plates · 29 Differences (7+10+12)</div>
           <div class="scene-tabs" id="scene-tabs">
             <button type="button" class="scene-tab active" data-scene="0">1. HARBOR</button>
-            <button type="button" class="scene-tab locked" data-scene="1" disabled>2. MARKET</button>
+            <button type="button" class="scene-tab locked" data-scene="1" disabled>2. LANTERN MARKET</button>
             <button type="button" class="scene-tab locked" data-scene="2" disabled>3. OBSERVATORY</button>
           </div>
         </div>
@@ -567,6 +688,11 @@
         </div>
       </header>
 
+      <div class="ledger-stamp-strip" aria-label="Ledger inspection stamps">
+        <span class="stamp-strip-label">LEDGER STAMPS</span>
+        <div class="stamp-boxes" id="hud-stamps"></div>
+      </div>
+
       <section class="ledger-spread" aria-label="Spot the difference panels">
         <div class="panel-frame" id="panel-ledger">
           <div class="panel-plate">
@@ -591,14 +717,25 @@
 
       <footer class="ledger-footer">
         <span class="footer-scene" id="scene-subtitle">FOLIO I · Dawn Harbor — Berth 4</span>
-        <span>CLICK EITHER PANEL TO MARK DIFFERENCES · [H] HINT · [R] RESTART · [M] MUTE · [1-3] SCENE</span>
+        <span>CLICK EITHER PANEL TO MARK · LOUPE: MOVE MOUSE · [H] HINT · [R] RESTART · [M] MUTE · [1-3] SCENE</span>
       </footer>
 
       <div class="modal-backdrop" id="modal-backdrop" hidden>
         <div class="complete-card" id="modal-complete" hidden role="dialog" aria-modal="true">
           <div class="complete-folio" id="complete-folio">FOLIO I · LEDGER VERIFIED</div>
           <h2 class="complete-title" id="complete-title">DAWN HARBOR COMPLETE</h2>
-          <div class="complete-stars" id="complete-stars">&#9733;&#9733;&#9733;</div>
+          <div class="complete-rank-row">
+            <div class="complete-stars" id="complete-stars">&#9733;&#9733;&#9733;</div>
+            <div class="complete-grade-badge" aria-label="Inspection Grade">
+              <span class="complete-grade-label">GRADE</span>
+              <span class="complete-grade-letter" id="complete-grade">S</span>
+            </div>
+          </div>
+          <div class="folio-progression" id="complete-folios">
+            <span class="folio-stamp done">FOLIO I · DONE</span>
+            <span class="folio-stamp next">FOLIO II · NEXT</span>
+            <span class="folio-stamp">FOLIO III · LOCKED</span>
+          </div>
           <div class="summary-grid">
             <div class="summary-row">
               <span class="summary-label">TIME TAKEN</span>

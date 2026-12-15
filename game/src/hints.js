@@ -109,8 +109,8 @@
       ctx.save();
       ctx.globalAlpha = fade;
 
-      // Soft pulsing amber quadrant wash (never reveals exact spot)
-      ctx.fillStyle = 'rgba(240, 165, 31, ' + (0.1 + pulse * 0.14).toFixed(3) + ')';
+      // Subtle pulsing amber quadrant wash (~0.10 alpha so scene detail stays crisp)
+      ctx.fillStyle = 'rgba(240, 165, 31, ' + (0.05 + pulse * 0.06).toFixed(3) + ')';
       ctx.fillRect(rx, ry, rw, rh);
 
       // Dashed amber quadrant outline

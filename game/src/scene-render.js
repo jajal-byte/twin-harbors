@@ -15,12 +15,22 @@
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, w, hy + 2);
 
+    // Optional warm archival ochre horizon glow
+    if (bd.horizonGlow) {
+      var glowGrad = ctx.createLinearGradient(0, hy - 86, 0, hy + 8);
+      glowGrad.addColorStop(0, 'rgba(208, 158, 92, 0)');
+      glowGrad.addColorStop(0.72, bd.horizonGlow);
+      glowGrad.addColorStop(1, 'rgba(208, 158, 92, 0.04)');
+      ctx.fillStyle = glowGrad;
+      ctx.fillRect(0, hy - 86, w, 94);
+    }
+
     // Subtle horizon coastal mist band
     if (bd.mistAlpha > 0) {
       var mistGrad = ctx.createLinearGradient(0, hy - 38, 0, hy + 18);
-      mistGrad.addColorStop(0, 'rgba(74, 160, 173, 0)');
-      mistGrad.addColorStop(0.65, 'rgba(74, 160, 173, ' + bd.mistAlpha + ')');
-      mistGrad.addColorStop(1, 'rgba(22, 76, 92, 0)');
+      mistGrad.addColorStop(0, 'rgba(92, 162, 168, 0)');
+      mistGrad.addColorStop(0.65, 'rgba(116, 178, 180, ' + bd.mistAlpha + ')');
+      mistGrad.addColorStop(1, 'rgba(28, 86, 98, 0)');
       ctx.fillStyle = mistGrad;
       ctx.fillRect(0, hy - 38, w, 56);
     }
@@ -33,9 +43,29 @@
     ctx.fillStyle = waterGrad;
     ctx.fillRect(0, hy, w, h - hy);
 
+    // Subtle archival halftone dots & paper grain in sky and water (matches cream ledger frame)
+    ctx.save();
+    ctx.fillStyle = 'rgba(243, 234, 216, 0.045)';
+    var dotStep = 14;
+    for (var gy = 8; gy < h - 8; gy += dotStep) {
+      var xOff = ((gy / dotStep) % 2) * (dotStep * 0.5);
+      for (var gx = 6 + xOff; gx < w - 6; gx += dotStep) {
+        ctx.fillRect(gx, gy, 1.4, 1.4);
+      }
+    }
+    var grainRng = TH.createRng((scene.seed || 1) * 97 + 13);
+    for (var g = 0; g < 140; g++) {
+      var px = grainRng() * w;
+      var py = grainRng() * h;
+      ctx.fillStyle =
+        g % 2 === 0 ? 'rgba(243, 234, 216, 0.05)' : 'rgba(12, 26, 34, 0.06)';
+      ctx.fillRect(px, py, 1.6, 1.6);
+    }
+    ctx.restore();
+
     // Subtle horizon ink rule
-    ctx.strokeStyle = 'rgba(220, 232, 232, 0.22)';
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(232, 224, 206, 0.28)';
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.moveTo(0, hy + 0.5);
     ctx.lineTo(w, hy + 0.5);
@@ -51,9 +81,9 @@
       var depthFactor = (ry - hy) / (h - hy);
       ctx.strokeStyle =
         i % 3 === 0
-          ? 'rgba(130, 198, 204, ' + (0.08 + depthFactor * 0.08).toFixed(3) + ')'
-          : 'rgba(8, 24, 34, ' + (0.16 + depthFactor * 0.1).toFixed(3) + ')';
-      ctx.lineWidth = 1 + depthFactor * 0.8;
+          ? 'rgba(154, 212, 212, ' + (0.1 + depthFactor * 0.09).toFixed(3) + ')'
+          : 'rgba(10, 28, 36, ' + (0.18 + depthFactor * 0.1).toFixed(3) + ')';
+      ctx.lineWidth = 1.1 + depthFactor * 0.8;
       ctx.beginPath();
       ctx.moveTo(rx, ry);
       ctx.lineTo(rx + rLen, ry);
@@ -177,11 +207,22 @@
           ctx,
           el.x,
           Math.max(baseY + 8, scene.horizonY + 8),
-          bw * 1.15,
-          h * 0.65,
+          bw * 1.25,
+          h * 0.72,
           el.bodyColor || '#eae1cd',
-          0.26
+          0.32
         );
+        if (el.lit !== false) {
+          drawRippleReflection(
+            ctx,
+            el.x + 12 * s,
+            Math.max(baseY + 14, scene.horizonY + 14),
+            bw * 0.9,
+            h * 0.55,
+            '#f8efd4',
+            0.22
+          );
+        }
       }
 
       // Rocky promontory base
@@ -221,20 +262,20 @@
       ctx.closePath();
       ctx.fill();
 
-      // Painted horizontal stripes clipped to tower
+      // Painted horizontal stripes clipped to tower (bold archival bands)
       ctx.save();
       ctx.clip();
-      ctx.fillStyle = el.stripeColor || '#9e4c46';
-      ctx.fillRect(el.x - bw, topY + 42 * s, bw * 2, 18 * s);
-      ctx.fillRect(el.x - bw, topY + 78 * s, bw * 2, 18 * s);
+      ctx.fillStyle = el.stripeColor || '#c84b36';
+      ctx.fillRect(el.x - bw, topY + 38 * s, bw * 2, 22 * s);
+      ctx.fillRect(el.x - bw, topY + 76 * s, bw * 2, 22 * s);
       // Right-side shading for volume
       ctx.fillStyle = 'rgba(10, 20, 36, 0.2)';
       ctx.fillRect(el.x + 2 * s, topY, bw, h);
       ctx.restore();
 
       // Tower outline
-      ctx.strokeStyle = '#111f33';
-      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = '#101d28';
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.moveTo(el.x - bw / 2, baseY - 4);
       ctx.lineTo(el.x - tw / 2, topY + 24 * s);
@@ -310,7 +351,7 @@
         ctx.closePath();
         ctx.fill();
         ctx.strokeStyle = '#101d2e';
-        ctx.lineWidth = 1.5;
+        ctx.lineWidth = 2.2;
         ctx.stroke();
       } else {
         ctx.fillRect(x - 4, y - 8, w + 8, 10);
@@ -318,11 +359,11 @@
 
       // Eave trim
       ctx.fillStyle = el.trimColor || '#c9bfa8';
-      ctx.fillRect(x - 4, y, w + 8, 3);
+      ctx.fillRect(x - 4, y, w + 8, 3.5);
 
       // Building outline
       ctx.strokeStyle = '#0e1b2c';
-      ctx.lineWidth = 1.4;
+      ctx.lineWidth = 2.2;
       ctx.strokeRect(x, y, w, h);
 
       ctx.restore();
@@ -372,7 +413,7 @@
       ctx.fillStyle = el.bgColor || '#efe5cf';
       ctx.fillRect(x, y, w, h);
       ctx.strokeStyle = el.borderColor || '#142338';
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 2.1;
       ctx.strokeRect(x, y, w, h);
 
       ctx.fillStyle = el.textColor || '#132136';
@@ -416,21 +457,50 @@
       }
 
       // Boom arm
-      ctx.lineWidth = 3 * s;
+      ctx.lineWidth = 3.2 * s;
       ctx.beginPath();
       ctx.moveTo(-18 * s, -h + 4 * s);
       ctx.lineTo(boom, -h - 24 * s);
       ctx.stroke();
 
+      // Crane rigging lines (mast peak, topping lift & backstay)
+      if (el.rigging !== false) {
+        ctx.strokeStyle = '#d6ccb8';
+        ctx.lineWidth = 1.2 * s;
+        ctx.beginPath();
+        // Top A-mast peak
+        ctx.moveTo(0, -h);
+        ctx.lineTo(0, -h - 22 * s);
+        // Topping lift from peak to boom tip & mid-boom
+        ctx.moveTo(0, -h - 22 * s);
+        ctx.lineTo(boom - 2 * s, -h - 24 * s);
+        ctx.moveTo(0, -h - 22 * s);
+        ctx.lineTo(boom * 0.55, -h - 11 * s);
+        // Rear stay to counterweight
+        ctx.moveTo(0, -h - 22 * s);
+        ctx.lineTo(-22 * s, -h + 4 * s);
+        ctx.stroke();
+
+        // Counterweight block
+        ctx.fillStyle = '#253944';
+        ctx.fillRect(-26 * s, -h + 1 * s, 10 * s, 9 * s);
+        ctx.strokeStyle = '#0e1922';
+        ctx.lineWidth = 1.4 * s;
+        ctx.strokeRect(-26 * s, -h + 1 * s, 10 * s, 9 * s);
+      }
+
       // Operator cab
       ctx.fillStyle = el.accentColor || '#d9ceb8';
       ctx.fillRect(-10 * s, -h - 4 * s, 16 * s, 14 * s);
+      ctx.strokeStyle = '#101d26';
+      ctx.lineWidth = 1.5 * s;
+      ctx.strokeRect(-10 * s, -h - 4 * s, 16 * s, 14 * s);
       ctx.fillStyle = '#172940';
       ctx.fillRect(-6 * s, -h - 1 * s, 8 * s, 6 * s);
 
       // Cable & hook
       ctx.strokeStyle = '#d6ccb8';
-      ctx.lineWidth = 1.2;
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.moveTo(boom - 4 * s, -h - 22 * s);
       ctx.lineTo(boom - 4 * s, -h + 24 * s);
@@ -439,6 +509,32 @@
       ctx.beginPath();
       ctx.arc(boom - 4 * s, -h + 27 * s, 3.5 * s, 0, Math.PI * 1.35);
       ctx.stroke();
+
+      // Optional hanging cargo crate suspended from crane hook
+      if (el.hangingCrate) {
+        var cx = boom - 4 * s;
+        var cy = -h + 31 * s;
+        ctx.strokeStyle = '#c4ae86';
+        ctx.lineWidth = 1.2 * s;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - 2 * s);
+        ctx.lineTo(cx - 8 * s, cy + 5 * s);
+        ctx.moveTo(cx, cy - 2 * s);
+        ctx.lineTo(cx + 8 * s, cy + 5 * s);
+        ctx.stroke();
+
+        ctx.fillStyle = '#8a6845';
+        ctx.fillRect(cx - 10 * s, cy + 5 * s, 20 * s, 16 * s);
+        ctx.strokeStyle = '#101d26';
+        ctx.lineWidth = 1.8 * s;
+        ctx.strokeRect(cx - 10 * s, cy + 5 * s, 20 * s, 16 * s);
+        ctx.beginPath();
+        ctx.moveTo(cx - 10 * s, cy + 5 * s);
+        ctx.lineTo(cx + 10 * s, cy + 21 * s);
+        ctx.moveTo(cx + 10 * s, cy + 5 * s);
+        ctx.lineTo(cx - 10 * s, cy + 21 * s);
+        ctx.stroke();
+      }
 
       ctx.restore();
     },
@@ -455,17 +551,36 @@
       var spacing = (w - 28) / Math.max(1, count - 1);
       for (var i = 0; i < count; i++) {
         var px = x + 16 + i * spacing;
+        // Diagonal timber cross-bracing between pilings
+        if (el.crossBracing && i < count - 1) {
+          var nextPx = x + 16 + (i + 1) * spacing;
+          ctx.strokeStyle = 'rgba(20, 34, 42, 0.72)';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(px + 2, y + dh + 6);
+          ctx.lineTo(nextPx - 2, y + dh + 36);
+          ctx.moveTo(nextPx - 2, y + dh + 6);
+          ctx.lineTo(px + 2, y + dh + 36);
+          ctx.stroke();
+        }
+        // Water reflection streak under each piling
+        if (el.pilingReflections !== false) {
+          drawRippleReflection(ctx, px, y + dh + 54, 12, 30, '#0a1f28', 0.42);
+        }
         ctx.fillStyle = el.beamColor || '#222836';
         ctx.fillRect(px - 5, y + dh - 2, 10, 56);
         ctx.fillStyle = 'rgba(10, 20, 30, 0.35)';
         ctx.fillRect(px, y + dh - 2, 5, 56);
+        ctx.strokeStyle = '#0e1922';
+        ctx.lineWidth = 1.3;
+        ctx.strokeRect(px - 5, y + dh - 2, 10, 56);
 
         // Subtle waterline foam ring around piling
-        ctx.strokeStyle = 'rgba(148, 210, 214, 0.28)';
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = 'rgba(156, 214, 214, 0.34)';
+        ctx.lineWidth = 1.3;
         ctx.beginPath();
-        ctx.moveTo(px - 10, y + dh + 52);
-        ctx.lineTo(px + 10, y + dh + 52);
+        ctx.moveTo(px - 11, y + dh + 52);
+        ctx.lineTo(px + 11, y + dh + 52);
         ctx.stroke();
       }
 
@@ -505,7 +620,7 @@
 
       // Post
       ctx.strokeStyle = el.postColor || '#19283d';
-      ctx.lineWidth = 3.2;
+      ctx.lineWidth = 3.6;
       ctx.beginPath();
       ctx.moveTo(x, y);
       ctx.lineTo(x, topY + 6);
@@ -513,11 +628,11 @@
 
       // Base pedestal
       ctx.fillStyle = el.postColor || '#19283d';
-      ctx.fillRect(x - 5, y - 6, 10, 6);
+      ctx.fillRect(x - 5.5, y - 6, 11, 6);
 
-      // Soft ivory glow halo when lit
+      // Warm gaslamp glow halo when lit
       if (el.lit !== false) {
-        drawGlowHalo(ctx, x, topY + 2, 2, 26, 'rgba(246, 240, 220, 0.52)', 'rgba(220, 232, 232, 0)');
+        drawGlowHalo(ctx, x, topY + 2, 2, 34, 'rgba(248, 230, 182, 0.62)', 'rgba(245, 224, 172, 0)');
       }
 
       // Lantern housing
@@ -595,13 +710,16 @@
       ctx.lineTo(0, -h);
       ctx.stroke();
 
-      ctx.fillStyle = el.flagColor || '#b35750';
+      ctx.fillStyle = el.flagColor || '#c84b36';
       ctx.beginPath();
       ctx.moveTo(1, -h + 2);
-      ctx.lineTo(24, -h + 8);
-      ctx.lineTo(1, -h + 15);
+      ctx.lineTo(26, -h + 9);
+      ctx.lineTo(1, -h + 16);
       ctx.closePath();
       ctx.fill();
+      ctx.strokeStyle = '#111e2b';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
       ctx.restore();
     },
 
@@ -627,18 +745,22 @@
       var stacks = [-26 * s, 14 * s];
       for (var i = 0; i < stacks.length; i++) {
         var sx = stacks[i];
-        // Subtle pale mist puff
-        ctx.fillStyle = 'rgba(220, 232, 232, 0.18)';
+        // Layered drifting twilight smoke plumes
+        ctx.fillStyle = 'rgba(232, 236, 232, 0.24)';
         ctx.beginPath();
-        ctx.ellipse(sx + 10 * s, -54 * s, 14 * s, 6 * s, -0.15, 0, Math.PI * 2);
+        ctx.ellipse(sx + 10 * s, -54 * s, 15 * s, 6.5 * s, -0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(220, 230, 228, 0.16)';
+        ctx.beginPath();
+        ctx.ellipse(sx + 26 * s, -61 * s, 18 * s, 7.5 * s, -0.12, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = fColor;
         ctx.fillRect(sx - 7 * s, -46 * s, 14 * s, 20 * s);
-        ctx.fillStyle = el.stripeColor || '#b35750';
-        ctx.fillRect(sx - 7 * s, -40 * s, 14 * s, 4.5 * s);
+        ctx.fillStyle = el.stripeColor || '#c84b36';
+        ctx.fillRect(sx - 7 * s, -40 * s, 14 * s, 5 * s);
         ctx.strokeStyle = '#0e1b2c';
-        ctx.lineWidth = 1.2;
+        ctx.lineWidth = 1.8;
         ctx.strokeRect(sx - 7 * s, -46 * s, 14 * s, 20 * s);
       }
 
@@ -646,7 +768,7 @@
       ctx.fillStyle = el.cabinColor || '#ede4cf';
       ctx.fillRect(-44 * s, -30 * s, 88 * s, 14 * s);
       ctx.strokeStyle = '#142338';
-      ctx.lineWidth = 1.3;
+      ctx.lineWidth = 2.0;
       ctx.strokeRect(-44 * s, -30 * s, 88 * s, 14 * s);
 
       // Main passenger cabin deck
@@ -679,19 +801,30 @@
       ctx.closePath();
       ctx.fill();
       ctx.strokeStyle = '#09111f';
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 2.3;
       ctx.stroke();
 
       // Waterline stripe
       ctx.fillStyle = el.stripeColor || '#b35750';
       ctx.fillRect(-w * 0.455, 14 * s, w * 0.905, 4.5 * s);
 
-      // Bow mast
+      // Bow mast & stay rigging lines
       ctx.strokeStyle = '#d9ceb8';
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
       ctx.moveTo(-w * 0.39, 0);
-      ctx.lineTo(-w * 0.39, -28 * s);
+      ctx.lineTo(-w * 0.39, -30 * s);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(224, 218, 200, 0.65)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.39, -28 * s);
+      ctx.lineTo(-w * 0.48, -1 * s);
+      ctx.moveTo(-w * 0.39, -28 * s);
+      ctx.lineTo(-42 * s, -30 * s);
+      ctx.moveTo(42 * s, -30 * s);
+      ctx.lineTo(w * 0.46, -1 * s);
       ctx.stroke();
 
       // Wake foam line
@@ -749,7 +882,7 @@
       ctx.closePath();
       ctx.fill();
       ctx.strokeStyle = '#0c1828';
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 2.2;
       ctx.stroke();
 
       // Trim stripe
@@ -947,12 +1080,12 @@
       ctx.closePath();
       ctx.fill();
       ctx.strokeStyle = '#0c1626';
-      ctx.lineWidth = 1.4;
+      ctx.lineWidth = 2.2;
       ctx.stroke();
 
       // Roof ridge trim
       ctx.strokeStyle = el.trimColor || '#cfc5b0';
-      ctx.lineWidth = 1.4;
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
       ctx.moveTo(x - 8, y + 2);
       ctx.lineTo(x + w + 8, y + 2);
@@ -965,6 +1098,9 @@
         var ty = y - 34;
         ctx.fillStyle = el.wallColor || '#182b44';
         ctx.fillRect(tx, ty, tw, 20);
+        ctx.strokeStyle = '#0c1626';
+        ctx.lineWidth = 2.0;
+        ctx.strokeRect(tx, ty, tw, 20);
         ctx.fillStyle = el.roofColor || '#243a57';
         ctx.beginPath();
         ctx.moveTo(tx - 8, ty + 2);
@@ -973,11 +1109,12 @@
         ctx.closePath();
         ctx.fill();
         ctx.strokeStyle = '#0c1626';
+        ctx.lineWidth = 2.1;
         ctx.stroke();
       }
 
       ctx.strokeStyle = '#0c1626';
-      ctx.lineWidth = 1.3;
+      ctx.lineWidth = 2.2;
       ctx.strokeRect(x, y, w, h);
       ctx.restore();
     },
@@ -987,43 +1124,43 @@
       var y = el.y;
       var w = el.width || 82;
       var h = el.height || 52;
-      var awningH = 15;
-      var stripeA = el.stripeColorA || '#b5544d';
-      var stripeB = el.stripeColorB || '#efe6d2';
+      var awningH = 17;
+      var stripeA = el.stripeColorA || '#c84b36';
+      var stripeB = el.stripeColorB || '#f3e8d2';
 
       ctx.save();
-      // Interior warm ivory shadow backdrop
-      ctx.fillStyle = el.interiorLit !== false ? '#22364f' : '#121f33';
+      // Interior warm gaslamp shadow backdrop
+      ctx.fillStyle = el.interiorLit !== false ? '#283c48' : '#152530';
       ctx.fillRect(x + 4, y + awningH, w - 8, h - awningH);
 
-      // Soft interior pearl-ivory glow under awning
+      // Warm gaslamp pool under awning
       if (el.interiorLit !== false) {
-        var g = ctx.createRadialGradient(x + w / 2, y + awningH + 8, 2, x + w / 2, y + awningH + 10, w * 0.48);
-        g.addColorStop(0, 'rgba(246, 240, 220, 0.42)');
-        g.addColorStop(1, 'rgba(246, 240, 220, 0)');
+        var g = ctx.createRadialGradient(x + w / 2, y + awningH + 8, 2, x + w / 2, y + awningH + 12, w * 0.56);
+        g.addColorStop(0, 'rgba(248, 232, 186, 0.54)');
+        g.addColorStop(1, 'rgba(248, 232, 186, 0)');
         ctx.fillStyle = g;
         ctx.fillRect(x + 4, y + awningH, w - 8, h - awningH);
       }
 
       // Goods silhouettes on counter
-      var goodsColor = el.goodsColor || '#d7ccb4';
+      var goodsColor = el.goodsColor || '#dfd2b4';
       for (var gx = x + 12; gx < x + w - 12; gx += 13) {
-        ctx.fillStyle = (gx % 2 === 0) ? goodsColor : '#537b78';
+        ctx.fillStyle = (gx % 2 === 0) ? goodsColor : '#3e7f7a';
         ctx.fillRect(gx, y + h - 22, 8, 8);
       }
 
       // Support posts
       ctx.fillStyle = '#141e2e';
-      ctx.fillRect(x + 3, y + awningH - 2, 4, h - awningH + 2);
-      ctx.fillRect(x + w - 7, y + awningH - 2, 4, h - awningH + 2);
+      ctx.fillRect(x + 3, y + awningH - 2, 4.5, h - awningH + 2);
+      ctx.fillRect(x + w - 7.5, y + awningH - 2, 4.5, h - awningH + 2);
 
       // Wooden counter front
-      ctx.fillStyle = el.counterColor || '#383d4d';
+      ctx.fillStyle = el.counterColor || '#443c38';
       ctx.fillRect(x + 2, y + h - 15, w - 4, 15);
-      ctx.fillStyle = '#8d8b8c';
+      ctx.fillStyle = '#9c9282';
       ctx.fillRect(x, y + h - 16, w, 3);
       ctx.strokeStyle = '#0e1726';
-      ctx.lineWidth = 1.2;
+      ctx.lineWidth = 2.0;
       ctx.strokeRect(x + 2, y + h - 15, w - 4, 15);
 
       // Striped slanted awning
@@ -1038,15 +1175,15 @@
         ctx.arc(sx + sw / 2, y + awningH, sw / 2, 0, Math.PI);
         ctx.fill();
       }
-      ctx.strokeStyle = '#111e30';
-      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = '#101d28';
+      ctx.lineWidth = 2.2;
       ctx.strokeRect(x - 4, y, w + 8, awningH);
 
-      // Tiny hanging stall light bulb (pearl ivory)
+      // Tiny hanging stall gaslamp bulb
       if (el.interiorLit !== false) {
-        ctx.fillStyle = '#f6f0dc';
+        ctx.fillStyle = '#f8efd4';
         ctx.beginPath();
-        ctx.arc(x + w / 2, y + awningH + 7, 3, 0, Math.PI * 2);
+        ctx.arc(x + w / 2, y + awningH + 7, 3.2, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -1081,12 +1218,12 @@
         var ly = mt * mt * y1 + 2 * mt * t * cy + t * t * y2;
         var altColor = i % 2 === 0 ? (el.colorAlt || '#efe6d0') : (el.color || '#c45b52');
 
-        // Soft pearl-ivory halo (non-amber)
-        drawGlowHalo(ctx, lx, ly + r + 2, 1, r * 2.8, 'rgba(246, 240, 220, 0.36)');
+        // Warm gaslamp halo (non-amber)
+        drawGlowHalo(ctx, lx, ly + r + 2, 1, r * 3.1, 'rgba(248, 232, 188, 0.44)');
 
         // String stem
         ctx.strokeStyle = '#182940';
-        ctx.lineWidth = 1;
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.moveTo(lx, ly);
         ctx.lineTo(lx, ly + 4);
@@ -1097,8 +1234,8 @@
         ctx.beginPath();
         ctx.ellipse(lx, ly + r + 3, r * 0.85, r, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = '#162538';
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = '#12202d';
+        ctx.lineWidth = 1.5;
         ctx.stroke();
 
         // Caps & tassel
@@ -1136,15 +1273,15 @@
       ctx.stroke();
 
       if (el.lit !== false) {
-        drawGlowHalo(ctx, 0, 0, 2, rx * 3.4, 'rgba(246, 240, 220, 0.55)');
+        drawGlowHalo(ctx, 0, 0, 2, rx * 3.8, 'rgba(248, 232, 186, 0.62)');
       }
 
       ctx.fillStyle = el.lit !== false ? (el.color || '#f4ecd7') : '#293e57';
       ctx.beginPath();
       ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#152538';
-      ctx.lineWidth = 1.3;
+      ctx.strokeStyle = '#12202d';
+      ctx.lineWidth = 1.8;
       ctx.stroke();
 
       // Rib line
@@ -1249,7 +1386,7 @@
 
       // Outline
       ctx.strokeStyle = '#0d1929';
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.moveTo(x, y + h);
       ctx.lineTo(x, y + 14);
@@ -1285,12 +1422,12 @@
         ctx.closePath();
         ctx.fill();
         ctx.strokeStyle = '#0d1828';
-        ctx.lineWidth = 1.3;
+        ctx.lineWidth = 2.2;
         ctx.stroke();
 
         // Canopy ribs
-        ctx.strokeStyle = 'rgba(236, 228, 210, 0.35)';
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = 'rgba(236, 228, 210, 0.42)';
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.moveTo(-w * 0.08, -17 * s);
         ctx.lineTo(-w * 0.08, -4 * s);
@@ -1309,18 +1446,18 @@
         ctx.fillRect(w * (0.28 + b * 0.1) - 5.5 * s, -6 * s, 11 * s, 5 * s);
       }
 
-      // Bow lantern pole & pearl lantern
+      // Bow lantern pole & warm gaslamp lantern
       ctx.strokeStyle = '#152538';
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
       ctx.moveTo(-w * 0.36, -3 * s);
       ctx.lineTo(-w * 0.36, -24 * s);
       ctx.stroke();
 
       if (el.lanternLit !== false) {
-        drawGlowHalo(ctx, -w * 0.36, -24 * s, 1, 16 * s, 'rgba(246, 240, 220, 0.65)');
+        drawGlowHalo(ctx, -w * 0.36, -24 * s, 1, 19 * s, 'rgba(248, 232, 186, 0.72)');
       }
-      ctx.fillStyle = el.lanternLit !== false ? '#f6f0dc' : '#263a52';
+      ctx.fillStyle = el.lanternLit !== false ? '#f8efd4' : '#263a52';
       ctx.beginPath();
       ctx.ellipse(-w * 0.36, -23 * s, 4.5 * s, 6 * s, 0, 0, Math.PI * 2);
       ctx.fill();
@@ -1335,23 +1472,33 @@
       ctx.closePath();
       ctx.fill();
       ctx.strokeStyle = '#0b1524';
-      ctx.lineWidth = 1.4;
+      ctx.lineWidth = 2.4;
       ctx.stroke();
 
       // Trim stripe
       ctx.strokeStyle = el.trimColor || '#e4dac4';
-      ctx.lineWidth = 2 * s;
+      ctx.lineWidth = 2.4 * s;
       ctx.beginPath();
       ctx.moveTo(-w * 0.44, -2 * s);
       ctx.quadraticCurveTo(0, 4 * s, w * 0.44, -2 * s);
       ctx.stroke();
 
-      // Wake line
-      ctx.strokeStyle = 'rgba(176, 220, 222, 0.36)';
-      ctx.lineWidth = 1.2;
+      // Wake line & gentle concentric ripple arcs around boat
+      ctx.strokeStyle = 'rgba(182, 224, 224, 0.38)';
+      ctx.lineWidth = 1.3;
       ctx.beginPath();
       ctx.moveTo(-w * 0.46, 11 * s);
       ctx.lineTo(w * 0.45, 11 * s);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(176, 222, 222, 0.24)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.ellipse(0, 12 * s, w * 0.54, 4.2 * s, 0, 0.12 * Math.PI, 0.88 * Math.PI);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(176, 222, 222, 0.14)';
+      ctx.beginPath();
+      ctx.ellipse(0, 15 * s, w * 0.64, 5.5 * s, 0, 0.16 * Math.PI, 0.84 * Math.PI);
       ctx.stroke();
 
       ctx.restore();
@@ -1407,6 +1554,502 @@
       ctx.moveTo(0, 0);
       ctx.lineTo(Math.cos(mAng) * r * 0.78, Math.sin(mAng) * r * 0.78);
       ctx.stroke();
+      ctx.restore();
+    },
+
+    'foreground-quay': function (ctx, el, scene, w, h) {
+      var topY = typeof el.y === 'number' ? el.y : 454;
+      var deckH = h - topY;
+
+      ctx.save();
+
+      // 1. Lantern reflection streaks in the water ABOVE the foreground quay band
+      if (el.waterReflections !== false) {
+        drawRippleReflection(ctx, 94, topY - 46, 26, 40, '#f5e4bc', 0.24);
+        drawRippleReflection(ctx, 212, topY - 52, 22, 44, '#e6b873', 0.2);
+        drawRippleReflection(ctx, 376, topY - 48, 24, 42, '#f5e4bc', 0.22);
+        drawRippleReflection(ctx, 468, topY - 44, 30, 42, '#f8efd4', 0.34);
+      }
+
+      // Waterline shadow beneath quay overhang
+      ctx.fillStyle = 'rgba(8, 20, 28, 0.52)';
+      ctx.fillRect(0, topY - 5, w, 6);
+
+      // 2. Perspective timber planks deck (y = topY..h)
+      var deckGrad = ctx.createLinearGradient(0, topY, 0, h);
+      deckGrad.addColorStop(0, el.deckTopColor || '#3c342e');
+      deckGrad.addColorStop(0.45, el.deckMidColor || '#4a3f36');
+      deckGrad.addColorStop(1, el.deckBottomColor || '#2f2823');
+      ctx.fillStyle = deckGrad;
+      ctx.fillRect(0, topY, w, deckH);
+
+      // Horizontal plank courses (narrower near topY, wider near bottom h)
+      var courseYs = [topY + 12, topY + 26, topY + 44, topY + 66];
+      ctx.strokeStyle = 'rgba(14, 22, 30, 0.62)';
+      ctx.lineWidth = 1.6;
+      for (var c = 0; c < courseYs.length; c++) {
+        var cy = courseYs[c];
+        if (cy < h) {
+          ctx.beginPath();
+          ctx.moveTo(0, cy);
+          ctx.lineTo(w, cy);
+          ctx.stroke();
+        }
+      }
+
+      // Perspective plank seams radiating from vanishing point (w * 0.5, topY - 210)
+      var vx = w * 0.5;
+      var vy = topY - 210;
+      ctx.strokeStyle = 'rgba(16, 24, 32, 0.52)';
+      ctx.lineWidth = 1.5;
+      for (var px = -60; px <= w + 60; px += 44) {
+        var tBottom = (h - vy) / (topY - vy);
+        var bx = vx + (px - vx) * tBottom;
+        ctx.beginPath();
+        ctx.moveTo(px, topY + 6);
+        ctx.lineTo(bx, h);
+        ctx.stroke();
+      }
+
+      // Heavy timber curb beam along quay edge
+      ctx.fillStyle = '#5c4f43';
+      ctx.fillRect(0, topY, w, 8);
+      ctx.fillStyle = '#8f816d';
+      ctx.fillRect(0, topY, w, 2.2);
+      ctx.strokeStyle = '#101d26';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(0, topY);
+      ctx.lineTo(w, topY);
+      ctx.moveTo(0, topY + 8);
+      ctx.lineTo(w, topY + 8);
+      ctx.stroke();
+
+      // 3. Three heavy iron bollards with coiled & draped mooring rope
+      var bollardXs = el.bollards || [164, 294, 412];
+      var by = topY + 15;
+
+      // Draped hemp mooring rope connecting bollards (and leading toward ferry prow if shown)
+      ctx.strokeStyle = '#c4ae86';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(bollardXs[0], by - 6);
+      ctx.quadraticCurveTo((bollardXs[0] + bollardXs[1]) * 0.5, by + 16, bollardXs[1], by - 6);
+      ctx.quadraticCurveTo((bollardXs[1] + bollardXs[2]) * 0.5, by + 18, bollardXs[2], by - 6);
+      if (el.showFerryProw !== false) {
+        ctx.quadraticCurveTo(bollardXs[2] + 24, by + 12, 464, topY + 18);
+      }
+      ctx.stroke();
+      ctx.strokeStyle = '#5e4c36';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      for (var bi = 0; bi < bollardXs.length; bi++) {
+        var bxPos = bollardXs[bi];
+        // Cast shadow
+        ctx.fillStyle = 'rgba(10, 18, 24, 0.45)';
+        ctx.beginPath();
+        ctx.ellipse(bxPos + 5, by + 4, 14, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Rope coil around base of middle bollard
+        if (bi === 1) {
+          ctx.strokeStyle = '#bfa87e';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.ellipse(bxPos - 14, by + 10, 12, 4.5, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = '#756145';
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.ellipse(bxPos - 14, by + 10, 8, 2.8, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Base plate
+        ctx.fillStyle = '#1b2b34';
+        ctx.fillRect(bxPos - 11, by - 2, 22, 6);
+        // Post
+        ctx.fillStyle = '#253944';
+        ctx.fillRect(bxPos - 8, by - 18, 16, 17);
+        // Cap
+        ctx.fillStyle = '#3b535e';
+        ctx.beginPath();
+        ctx.ellipse(bxPos, by - 18, 10, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#0e1922';
+        ctx.lineWidth = 2.0;
+        ctx.strokeRect(bxPos - 8, by - 18, 16, 17);
+        ctx.beginPath();
+        ctx.ellipse(bxPos, by - 18, 10, 4, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 4. Left foreground cargo cluster: stacked wooden crates + dark timber barrel
+      // Back crate
+      ctx.fillStyle = '#6e5842';
+      ctx.fillRect(10, topY + 2, 34, 34);
+      ctx.strokeStyle = '#121d24';
+      ctx.lineWidth = 2.2;
+      ctx.strokeRect(10, topY + 2, 34, 34);
+      ctx.beginPath();
+      ctx.moveTo(10, topY + 2);
+      ctx.lineTo(44, topY + 36);
+      ctx.moveTo(44, topY + 2);
+      ctx.lineTo(10, topY + 36);
+      ctx.stroke();
+
+      // Front lower crate
+      ctx.fillStyle = '#7e644a';
+      ctx.fillRect(26, topY + 30, 38, 36);
+      ctx.strokeStyle = '#121d24';
+      ctx.lineWidth = 2.2;
+      ctx.strokeRect(26, topY + 30, 38, 36);
+      ctx.beginPath();
+      ctx.moveTo(26, topY + 30);
+      ctx.lineTo(64, topY + 66);
+      ctx.moveTo(64, topY + 30);
+      ctx.lineTo(26, topY + 66);
+      ctx.stroke();
+
+      // Small dark oak cask tucked far-left
+      ctx.fillStyle = '#4f3b2e';
+      ctx.beginPath();
+      ctx.ellipse(18, topY + 62, 13, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#101b22';
+      ctx.lineWidth = 2.0;
+      ctx.stroke();
+      ctx.fillStyle = '#1f2b33';
+      ctx.fillRect(6, topY + 54, 24, 3);
+      ctx.fillRect(6, topY + 67, 24, 3);
+
+      // 5. Big ferry prow hull entering bottom-right corner
+      if (el.showFerryProw !== false) {
+        // Bow wave foam at waterline along prow curve
+        ctx.strokeStyle = 'rgba(218, 238, 236, 0.46)';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(426, topY - 4);
+        ctx.quadraticCurveTo(436, topY - 11, 448, topY - 12);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(186, 224, 224, 0.34)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(416, topY - 1);
+        ctx.quadraticCurveTo(430, topY - 7, 444, topY - 6);
+        ctx.stroke();
+
+        // Hull shadow on planks
+        ctx.fillStyle = 'rgba(8, 16, 22, 0.45)';
+        ctx.beginPath();
+        ctx.moveTo(432, h);
+        ctx.lineTo(446, topY + 18);
+        ctx.lineTo(w, topY + 12);
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fill();
+
+        // Main steel-slate ferry prow hull
+        ctx.fillStyle = el.hullColor || '#1e3540';
+        ctx.beginPath();
+        ctx.moveTo(454, h);
+        ctx.quadraticCurveTo(440, topY + 22, 446, topY - 12);
+        ctx.quadraticCurveTo(506, topY - 26, w + 4, topY - 38);
+        ctx.lineTo(w + 4, h + 4);
+        ctx.closePath();
+        ctx.fill();
+
+        // Subtle hull plating strake seams & lower shading
+        ctx.save();
+        ctx.clip();
+        ctx.fillStyle = 'rgba(8, 18, 24, 0.28)';
+        ctx.fillRect(440, topY + 48, 150, 50);
+        ctx.strokeStyle = 'rgba(220, 232, 232, 0.14)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(446, topY + 26);
+        ctx.quadraticCurveTo(510, topY + 14, w + 4, topY + 4);
+        ctx.moveTo(450, topY + 56);
+        ctx.quadraticCurveTo(514, topY + 46, w + 4, topY + 36);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.strokeStyle = '#0c171f';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(454, h);
+        ctx.quadraticCurveTo(440, topY + 22, 446, topY - 12);
+        ctx.quadraticCurveTo(506, topY - 26, w + 4, topY - 38);
+        ctx.lineTo(w + 4, h + 4);
+        ctx.closePath();
+        ctx.stroke();
+
+        // Deck railing stanchion posts & double rope along upper prow edge
+        var railPts = [
+          [454, topY - 13],
+          [488, topY - 20],
+          [524, topY - 27],
+          [560, topY - 34]
+        ];
+        ctx.strokeStyle = '#12202b';
+        ctx.lineWidth = 2.4;
+        for (var rp = 0; rp < railPts.length; rp++) {
+          ctx.beginPath();
+          ctx.moveTo(railPts[rp][0], railPts[rp][1]);
+          ctx.lineTo(railPts[rp][0], railPts[rp][1] - 14);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = '#dfd1b4';
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        ctx.moveTo(railPts[0][0], railPts[0][1] - 12);
+        ctx.quadraticCurveTo(510, topY - 34, w, topY - 49);
+        ctx.moveTo(railPts[0][0], railPts[0][1] - 6);
+        ctx.quadraticCurveTo(510, topY - 28, w, topY - 43);
+        ctx.stroke();
+
+        // Upper cream bulwark trim
+        ctx.strokeStyle = '#efe4cc';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(447, topY - 11);
+        ctx.quadraticCurveTo(506, topY - 25, w + 2, topY - 36);
+        ctx.stroke();
+
+        // Bold vermilion rub-rail stripe along hull
+        ctx.strokeStyle = el.stripeColor || '#c84b36';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(447, topY + 6);
+        ctx.quadraticCurveTo(508, topY - 6, w + 2, topY - 16);
+        ctx.stroke();
+
+        // 3 lit brass-rimmed hull portholes
+        var portholes = [
+          [480, topY + 46],
+          [522, topY + 38],
+          [560, topY + 30]
+        ];
+        for (var ph = 0; ph < portholes.length; ph++) {
+          var phx = portholes[ph][0];
+          var phy = portholes[ph][1];
+          drawGlowHalo(ctx, phx, phy, 2, 16, 'rgba(248, 232, 184, 0.36)', 'rgba(248, 232, 184, 0)');
+          ctx.fillStyle = '#f8efd4';
+          ctx.beginPath();
+          ctx.arc(phx, phy, 7.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#c29843';
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+          ctx.strokeStyle = '#0e1922';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(phx, phy, 8.6, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Name board on prow
+        ctx.save();
+        ctx.translate(514, topY + 8);
+        ctx.rotate(-0.14);
+        ctx.fillStyle = '#f3ead6';
+        ctx.fillRect(-34, -10, 68, 20);
+        ctx.strokeStyle = '#12202b';
+        ctx.lineWidth = 2.0;
+        ctx.strokeRect(-34, -10, 68, 20);
+        ctx.fillStyle = '#132136';
+        ctx.font = 'bold 11px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(el.ferryName || 'FERRY IV', 0, 1);
+        ctx.restore();
+
+        // Bow davit post & bigger lit warm gaslamp prow lantern + water reflection streak
+        var lx = 468;
+        var ly = topY - 26;
+        if (el.prowLanternLit !== false) {
+          drawRippleReflection(ctx, lx - 10, topY - 46, 26, 44, '#f8efd4', 0.42);
+        }
+        ctx.strokeStyle = '#101d26';
+        ctx.lineWidth = 3.4;
+        ctx.beginPath();
+        ctx.moveTo(468, topY - 14);
+        ctx.lineTo(468, ly - 17);
+        ctx.lineTo(458, ly - 13);
+        ctx.stroke();
+
+        if (el.prowLanternLit !== false) {
+          drawGlowHalo(ctx, lx - 10, ly, 3, 52, 'rgba(248, 232, 182, 0.78)', 'rgba(248, 232, 182, 0)');
+        }
+        ctx.fillStyle = el.prowLanternLit !== false ? '#f9f1d6' : '#2a3d4a';
+        ctx.beginPath();
+        ctx.ellipse(lx - 10, ly, 9, 13, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#101d26';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        ctx.fillStyle = '#101d26';
+        ctx.fillRect(lx - 17, ly - 15, 14, 3.5);
+        ctx.fillRect(lx - 15, ly + 12, 10, 3.5);
+      } else {
+        // Right-side harbor quay cargo stack & rope coil when no ferry prow
+        ctx.fillStyle = '#6b5540';
+        ctx.fillRect(w - 58, topY + 6, 36, 34);
+        ctx.strokeStyle = '#121d24';
+        ctx.lineWidth = 2.2;
+        ctx.strokeRect(w - 58, topY + 6, 36, 34);
+        ctx.beginPath();
+        ctx.moveTo(w - 58, topY + 6);
+        ctx.lineTo(w - 22, topY + 40);
+        ctx.moveTo(w - 22, topY + 6);
+        ctx.lineTo(w - 58, topY + 40);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#c4ae86';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.ellipse(w - 84, topY + 30, 15, 5.5, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = '#756145';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(w - 84, topY + 30, 10, 3.5, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    },
+
+    'quay-barrel': function (ctx, el) {
+      var s = el.scale || 1;
+      var rx = (el.rx || 17) * s;
+      var ry = (el.ry || 21) * s;
+      var bodyColor = el.color || '#c84b36';
+
+      ctx.save();
+      ctx.translate(el.x, el.y);
+
+      // Ground contact shadow
+      ctx.fillStyle = 'rgba(10, 18, 24, 0.48)';
+      ctx.beginPath();
+      ctx.ellipse(4 * s, ry - 1 * s, rx * 1.08, 6 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Coopered barrel body
+      ctx.fillStyle = bodyColor;
+      ctx.beginPath();
+      ctx.moveTo(-rx * 0.82, -ry);
+      ctx.quadraticCurveTo(-rx * 1.12, 0, -rx * 0.82, ry);
+      ctx.lineTo(rx * 0.82, ry);
+      ctx.quadraticCurveTo(rx * 1.12, 0, rx * 0.82, -ry);
+      ctx.closePath();
+      ctx.fill();
+
+      // Right-side volume shading
+      ctx.save();
+      ctx.clip();
+      ctx.fillStyle = 'rgba(10, 20, 28, 0.24)';
+      ctx.fillRect(rx * 0.16, -ry - 2, rx, ry * 2 + 4);
+      // Vertical stave lines
+      ctx.strokeStyle = 'rgba(14, 24, 32, 0.34)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-rx * 0.36, -ry);
+      ctx.quadraticCurveTo(-rx * 0.46, 0, -rx * 0.36, ry);
+      ctx.moveTo(rx * 0.36, -ry);
+      ctx.quadraticCurveTo(rx * 0.46, 0, rx * 0.36, ry);
+      ctx.stroke();
+      ctx.restore();
+
+      // Outer ink contour
+      ctx.strokeStyle = '#101d26';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-rx * 0.82, -ry);
+      ctx.quadraticCurveTo(-rx * 1.12, 0, -rx * 0.82, ry);
+      ctx.lineTo(rx * 0.82, ry);
+      ctx.quadraticCurveTo(rx * 1.12, 0, rx * 0.82, -ry);
+      ctx.closePath();
+      ctx.stroke();
+
+      // Iron hoops
+      ctx.fillStyle = '#1c2a33';
+      ctx.fillRect(-rx * 0.94, -ry * 0.46, rx * 1.88, 4.2 * s);
+      ctx.fillRect(-rx * 0.94, ry * 0.32, rx * 1.88, 4.2 * s);
+
+      // Top lid ellipse
+      ctx.fillStyle = el.lidColor || '#e2d4b7';
+      ctx.beginPath();
+      ctx.ellipse(0, -ry, rx * 0.82, 5.2 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#101d26';
+      ctx.lineWidth = 2.0;
+      ctx.stroke();
+
+      ctx.restore();
+    },
+
+    'water-details': function (ctx, el) {
+      ctx.save();
+
+      // Subtle vertical lantern/lamp reflection streak columns
+      var streaks = el.streaks || [];
+      for (var i = 0; i < streaks.length; i++) {
+        var st = streaks[i];
+        drawRippleReflection(
+          ctx,
+          st.x,
+          st.y,
+          st.width || 24,
+          st.height || 68,
+          st.color || '#f5e4bc',
+          typeof st.alpha === 'number' ? st.alpha : 0.22
+        );
+      }
+
+      // Optional timber mooring posts with draped rope in canal water
+      var posts = el.mooringPosts || [];
+      if (posts.length >= 2) {
+        ctx.strokeStyle = '#bda57c';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(posts[0].x, posts[0].y - 16);
+        ctx.quadraticCurveTo(
+          (posts[0].x + posts[1].x) * 0.5,
+          Math.max(posts[0].y, posts[1].y) - 4,
+          posts[1].x,
+          posts[1].y - 16
+        );
+        ctx.stroke();
+      }
+      for (var p = 0; p < posts.length; p++) {
+        var px = posts[p].x;
+        var py = posts[p].y;
+        // Post water reflection
+        drawRippleReflection(ctx, px, py + 2, 10, 22, '#0a1e26', 0.42);
+        // Waterline foam ring
+        ctx.strokeStyle = 'rgba(176, 222, 222, 0.36)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(px, py + 1, 10, 3, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        // Timber post
+        ctx.fillStyle = '#3d332b';
+        ctx.fillRect(px - 4.5, py - 24, 9, 25);
+        ctx.fillStyle = '#6e5e4e';
+        ctx.fillRect(px - 4.5, py - 24, 3.5, 25);
+        ctx.strokeStyle = '#101d26';
+        ctx.lineWidth = 1.8;
+        ctx.strokeRect(px - 4.5, py - 24, 9, 25);
+        // Rope wrap band
+        ctx.fillStyle = '#c4ae86';
+        ctx.fillRect(px - 5.5, py - 18, 11, 4);
+      }
+
       ctx.restore();
     },
 
@@ -1485,13 +2128,15 @@
         ctx.translate(0, -drumH - r * 0.52);
         if (el.flipX) ctx.scale(-1, 1);
         ctx.rotate(-0.56);
-        ctx.fillStyle = '#d9ceb8';
-        ctx.fillRect(0, -5 * s, r * 1.18, 10 * s);
-        ctx.fillStyle = '#182b44';
-        ctx.fillRect(r * 1.04, -6 * s, 9 * s, 12 * s);
-        ctx.strokeStyle = '#0e1b2c';
-        ctx.lineWidth = 1.3;
-        ctx.strokeRect(0, -5 * s, r * 1.18, 10 * s);
+        ctx.fillStyle = '#e6d8bc';
+        ctx.fillRect(0, -6 * s, r * 1.24, 12 * s);
+        ctx.fillStyle = '#c99345';
+        ctx.fillRect(r * 0.48, -6.5 * s, 7 * s, 13 * s);
+        ctx.fillStyle = '#1d3642';
+        ctx.fillRect(r * 1.08, -7 * s, 10 * s, 14 * s);
+        ctx.strokeStyle = '#0e1b26';
+        ctx.lineWidth = 2.0;
+        ctx.strokeRect(0, -6 * s, r * 1.24, 12 * s);
         ctx.restore();
       }
 

@@ -43,18 +43,22 @@
       var state = app.state;
 
       if (shot === 'harbor') {
-        // Dawn Harbor fresh: 0/7 found, full timer, 3 hints
+        // Dawn Harbor mid-hunt: 2/7 found ringed on both panels, ~75% timer, 3 hints
         state.unlockedUpTo = 0;
         app.loadScene(0, false);
         var harborScene = app.getCurrentScene();
+        markFirstNDifferences(harborScene, 2, state);
+        state.streak = 2;
+        state.score = 335;
+        state.wrongClicks = 0;
         state.frozen = true;
         state.fixedPulse = 0.85;
-        state.remainingSec = harborScene.timeLimit;
+        state.remainingSec = Math.round(harborScene.timeLimit * 0.75); // 90s / 120s = 75%
         TH.Hints.reset();
         TH.HudTimer.renderHud(state, harborScene);
         app.renderFrame(1000);
       } else if (shot === 'cover') {
-        // Night Market mid-hunt: 4/10 found ringed on both panels, ~60% timer, 2 hints left
+        // Lantern Market mid-hunt: 4/10 found ringed on both panels, ~60% timer, 2 hints left
         state.unlockedUpTo = 1;
         state.score = 1320; // Carried over from Dawn Harbor
         app.loadScene(1, true);
@@ -69,6 +73,8 @@
         TH.Hints.reset();
         TH.Hints.hintsRemaining = 2;
         TH.Hints.hintsUsed = 1;
+        // Park brass magnifier loupe over unfound bold center boat canopy diff on TONIGHT panel
+        TH.InputMarks.setFixedLoupe('tonight', 302, 422);
         TH.HudTimer.renderHud(state, marketScene);
         app.renderFrame(1000);
       } else if (shot === 'observatory') {
@@ -89,7 +95,7 @@
         TH.HudTimer.renderHud(state, obsScene);
         app.renderFrame(1000);
       } else if (shot === 'complete') {
-        // Night Market complete summary: 3 stars, score shown
+        // Lantern Market complete summary: 3 stars, score shown
         state.unlockedUpTo = 2;
         state.score = 1520;
         app.loadScene(1, true);

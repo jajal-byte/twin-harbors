@@ -381,6 +381,16 @@
       // Wrong-click fading red X marks
       TH.InputMarks.drawWrongMarks(ctx, side, nowMs);
 
+      // Brass magnifier loupe (~1.6x optical lens, purely visual)
+      TH.InputMarks.drawLoupe(
+        ctx,
+        baseCanvas,
+        side,
+        lw,
+        lh,
+        this.state.status !== 'playing'
+      );
+
       ctx.restore();
     },
 

@@ -7,20 +7,21 @@
     id: 'market',
     order: 2,
     folio: 'FOLIO II',
-    title: 'Night Market',
+    title: 'Lantern Market',
     subtitle: 'Canal Quay — 23:15 Lantern Bazaar',
     difficultyLabel: 'II · Dense Watch',
     timeLimit: 135,
     seed: 202,
     horizonY: 314,
     backdrop: {
-      skyTop: '#070e1b',
-      skyMid: '#0e1b30',
-      skyHorizon: '#1a364d',
-      waterTop: '#124252',
-      waterMid: '#0c313f',
-      waterBottom: '#071d26',
-      mistAlpha: 0.16
+      skyTop: '#1d3a44',
+      skyMid: '#2a4d54',
+      skyHorizon: '#3d5a5a',
+      horizonGlow: 'rgba(208, 158, 92, 0.28)',
+      waterTop: '#245863',
+      waterMid: '#1a444f',
+      waterBottom: '#11303a',
+      mistAlpha: 0.22
     },
     elements: [
       {
@@ -45,7 +46,8 @@
         radius: 19,
         phase: 0.42,
         color: '#f4eedb',
-        haloColor: 'rgba(220, 232, 232, 0.14)',
+        cutColor: '#22424c',
+        haloColor: 'rgba(240, 232, 206, 0.18)',
         scale: 1
       },
       {
@@ -57,7 +59,7 @@
         y: 62,
         width: 112,
         height: 18,
-        color: 'rgba(26, 52, 74, 0.58)',
+        color: 'rgba(62, 96, 98, 0.48)',
         scale: 1
       },
       // Dense row of 4 tiered waterfront shophouses
@@ -70,9 +72,9 @@
         y: 138,
         width: 124,
         height: 146,
-        wallColor: '#172940',
-        roofColor: '#243c59',
-        trimColor: '#d2c7b0',
+        wallColor: '#223e4a',
+        roofColor: '#31505c',
+        trimColor: '#dfd3b8',
         roofHeight: 24,
         balcony: true
       },
@@ -85,9 +87,9 @@
         y: 150,
         width: 112,
         height: 134,
-        wallColor: '#1d324d',
-        roofColor: '#2b4463',
-        trimColor: '#d8ceb8',
+        wallColor: '#2a4a56',
+        roofColor: '#395a66',
+        trimColor: '#e4d8be',
         roofHeight: 20,
         balcony: false
       },
@@ -100,9 +102,9 @@
         y: 126,
         width: 128,
         height: 158,
-        wallColor: '#16273d',
-        roofColor: '#253d5c',
-        trimColor: '#cfc5ae',
+        wallColor: '#203b47',
+        roofColor: '#32525e',
+        trimColor: '#dcd0b6',
         roofHeight: 22,
         balcony: true,
         upperTier: true
@@ -116,9 +118,9 @@
         y: 146,
         width: 196,
         height: 138,
-        wallColor: '#1a2e47',
-        roofColor: '#28415e',
-        trimColor: '#d4cab4',
+        wallColor: '#264450',
+        roofColor: '#355662',
+        trimColor: '#e0d4ba',
         roofHeight: 22,
         balcony: true
       },
@@ -141,9 +143,9 @@
         layer: 5,
         x: 332,
         y: 102,
-        height: 28,
-        flagColor: '#b5544d',
-        poleColor: '#d8ceb8',
+        height: 32,
+        flagColor: '#c84b36',
+        poleColor: '#e4d8be',
         flipX: false
       },
       // Dense grid of named windows across all 4 shophouses
@@ -303,7 +305,7 @@
         height: 46
       },
 
-      // 4 Dense Waterfront Market Stalls
+      // 4 Dense Waterfront Market Stalls (archival ochre, vermilion, slate-teal)
       {
         id: 'stall-1',
         name: 'Lantern & Tea Stall',
@@ -313,36 +315,36 @@
         y: 238,
         width: 96,
         height: 52,
-        stripeColorA: '#264f5e',
-        stripeColorB: '#efe6d2',
+        stripeColorA: '#c99345',
+        stripeColorB: '#f4ead4',
         stripes: 6,
         interiorLit: true
       },
       {
         id: 'stall-2',
-        name: 'Coral Cloth Stall',
+        name: 'Vermilion Cloth Stall',
         type: 'stall',
         layer: 8,
         x: 128,
         y: 238,
         width: 100,
         height: 52,
-        stripeColorA: '#b5544d',
-        stripeColorB: '#efe6d2',
+        stripeColorA: '#c84b36',
+        stripeColorB: '#f4ead4',
         stripes: 6,
         interiorLit: true
       },
       {
         id: 'stall-3',
-        name: 'Night Spice Stall',
+        name: 'Lantern Spice Stall',
         type: 'stall',
         layer: 8,
         x: 274,
         y: 238,
         width: 96,
         height: 52,
-        stripeColorA: '#233b59',
-        stripeColorB: '#efe6d2',
+        stripeColorA: '#2c5864',
+        stripeColorB: '#f4ead4',
         stripes: 6,
         interiorLit: true
       },
@@ -355,8 +357,8 @@
         y: 238,
         width: 86,
         height: 52,
-        stripeColorA: '#497a71',
-        stripeColorB: '#efe6d2',
+        stripeColorA: '#c28a3e',
+        stripeColorB: '#f4ead4',
         stripes: 6,
         interiorLit: true
       },
@@ -420,28 +422,47 @@
         layer: 10,
         x: 497,
         y: 344,
-        rx: 6.5,
-        ry: 9,
-        color: '#f5efdb',
-        tasselColor: '#b5544d',
+        rx: 9.5,
+        ry: 13,
+        color: '#f8efd4',
+        tasselColor: '#c84b36',
         lit: true,
         reflection: true,
-        reflectionOffsetY: 34,
+        reflectionOffsetY: 36,
         scale: 1
       },
 
-      // 3 Canal Boats in the Teal Night Water
+      // Mid-water lantern reflection columns & mooring posts with rope (identical both panels)
+      {
+        id: 'market-mid-water-details',
+        name: 'Canal Lantern Reflections & Mooring Posts',
+        type: 'water-details',
+        layer: 9,
+        streaks: [
+          { x: 64, y: 334, width: 26, height: 64, color: '#f5e4bc', alpha: 0.22 },
+          { x: 178, y: 334, width: 28, height: 74, color: '#e6b873', alpha: 0.2 },
+          { x: 262, y: 336, width: 20, height: 62, color: '#f5e4bc', alpha: 0.18 },
+          { x: 326, y: 334, width: 26, height: 70, color: '#f5e4bc', alpha: 0.22 },
+          { x: 422, y: 336, width: 22, height: 62, color: '#e6b873', alpha: 0.18 }
+        ],
+        mooringPosts: [
+          { x: 214, y: 382 },
+          { x: 244, y: 378 }
+        ]
+      },
+
+      // 3 Canal Boats in the Teal Water (positioned cleanly above foreground quay)
       {
         id: 'canal-boat-left',
         name: 'West Tea Sampan',
         type: 'canal-boat',
         layer: 10,
-        x: 122,
-        y: 414,
+        x: 118,
+        y: 400,
         width: 118,
-        hullColor: '#1d324a',
-        canopyColor: '#304e66',
-        trimColor: '#e4dac4',
+        hullColor: '#203b4a',
+        canopyColor: '#365b69',
+        trimColor: '#ebe0c8',
         baskets: 2,
         lanternLit: true,
         reflection: true,
@@ -453,12 +474,12 @@
         name: 'Central Merchant Boat',
         type: 'canal-boat',
         layer: 11,
-        x: 324,
-        y: 466,
+        x: 302,
+        y: 436,
         width: 136,
-        hullColor: '#182b42',
-        canopyColor: '#8c4b47',
-        trimColor: '#ece2cc',
+        hullColor: '#1d3645',
+        canopyColor: '#c84b36',
+        trimColor: '#f0e6ce',
         baskets: 3,
         lanternLit: true,
         reflection: true,
@@ -470,29 +491,58 @@
         name: 'Bridge Skiff',
         type: 'canal-boat',
         layer: 10,
-        x: 484,
-        y: 408,
-        width: 86,
-        hullColor: '#223850',
+        x: 468,
+        y: 396,
+        width: 84,
+        hullColor: '#254250',
         canopy: false,
-        trimColor: '#dcd2bc',
+        trimColor: '#e2d7be',
         baskets: 2,
         lanternLit: true,
         reflection: true,
         flipX: false,
-        scale: 0.9
+        scale: 0.88
+      },
+
+      // Foreground timber quay band + ferry prow hull (bottom band y~454-540)
+      {
+        id: 'market-foreground-quay',
+        name: 'Foreground Canal Quay & Ferry Prow',
+        type: 'foreground-quay',
+        layer: 12,
+        y: 454,
+        bollards: [164, 294, 412],
+        ferryName: 'FERRY IV',
+        hullColor: '#1e3540',
+        stripeColor: '#c84b36',
+        prowLanternLit: true,
+        waterReflections: true
+      },
+      // Prominent targetable foreground barrel (~34x42px) on quay left-center
+      {
+        id: 'market-fg-barrel',
+        name: 'Foreground Painted Cargo Barrel',
+        type: 'quay-barrel',
+        layer: 13,
+        x: 98,
+        y: 496,
+        rx: 17,
+        ry: 21,
+        color: '#c84b36',
+        lidColor: '#e6d8bc',
+        scale: 1
       }
     ],
-    // First 4 differences span Q1, Q2, Q3, Q4 for balanced ?shot=cover presentation
+    // First 4 differences (circled in ?shot=cover): bold awning swap, pier sign, foreground barrel swap, lantern string count
     differences: [
       {
-        id: 'market-lantern-count',
-        targetId: 'lantern-string-left',
-        kind: 'count',
-        label: 'West lantern string count',
-        changes: { count: 5 },
-        zone: { x: 130, y: 142, rx: 64, ry: 26 },
-        marker: { x: 130, y: 142, r: 30 }
+        id: 'market-stall-awning-color',
+        targetId: 'stall-2',
+        kind: 'color',
+        label: 'Stall awning color changed',
+        changes: { stripeColorA: '#24858c' },
+        zone: { x: 178, y: 248, rx: 52, ry: 22 },
+        marker: { x: 178, y: 248, r: 30 }
       },
       {
         id: 'market-pier-sign-num',
@@ -504,16 +554,31 @@
         marker: { x: 440, y: 176, r: 26 }
       },
       {
-        id: 'market-boat-left-move',
-        targetId: 'canal-boat-left',
-        kind: 'move',
-        label: 'West canal boat shifted',
-        dx: 24,
-        dy: -8,
-        zone: { x: 122, y: 408, rx: 56, ry: 28 },
-        altZone: { x: 146, y: 400, rx: 56, ry: 28 },
-        marker: { x: 122, y: 408, r: 34 },
-        tonightMarker: { x: 146, y: 400, r: 34 }
+        id: 'market-fg-barrel-color',
+        targetId: 'market-fg-barrel',
+        kind: 'color',
+        label: 'Foreground barrel color changed',
+        changes: { color: '#24858c' },
+        zone: { x: 98, y: 496, rx: 28, ry: 30 },
+        marker: { x: 98, y: 496, r: 28 }
+      },
+      {
+        id: 'market-lantern-count',
+        targetId: 'lantern-string-left',
+        kind: 'count',
+        label: 'West lantern string count',
+        changes: { count: 5 },
+        zone: { x: 130, y: 142, rx: 64, ry: 26 },
+        marker: { x: 130, y: 142, r: 30 }
+      },
+      {
+        id: 'market-boat-center-canopy',
+        targetId: 'canal-boat-center',
+        kind: 'color',
+        label: 'Merchant boat canopy color changed',
+        changes: { canopyColor: '#d69b3a' },
+        zone: { x: 302, y: 422, rx: 46, ry: 24 },
+        marker: { x: 302, y: 422, r: 32 }
       },
       {
         id: 'market-bridge-lantern-missing',
@@ -521,8 +586,29 @@
         kind: 'missing',
         label: 'Bridge arch lantern missing',
         changes: { hidden: true },
-        zone: { x: 497, y: 344, rx: 24, ry: 26 },
-        marker: { x: 497, y: 344, r: 24 }
+        zone: { x: 497, y: 344, rx: 28, ry: 30 },
+        marker: { x: 497, y: 344, r: 28 }
+      },
+      {
+        id: 'market-roof-flag-flip',
+        targetId: 'market-roof-flag',
+        kind: 'flip',
+        label: 'Rooftop pennant reversed',
+        changes: { flipX: true },
+        zone: { x: 332, y: 80, rx: 28, ry: 22 },
+        marker: { x: 332, y: 80, r: 24 }
+      },
+      {
+        id: 'market-boat-left-move',
+        targetId: 'canal-boat-left',
+        kind: 'move',
+        label: 'West canal boat shifted',
+        dx: 26,
+        dy: -8,
+        zone: { x: 118, y: 394, rx: 56, ry: 28 },
+        altZone: { x: 144, y: 386, rx: 56, ry: 28 },
+        marker: { x: 118, y: 394, r: 34 },
+        tonightMarker: { x: 144, y: 386, r: 34 }
       },
       {
         id: 'market-window-tea-lit',
@@ -534,33 +620,6 @@
         marker: { x: 64, y: 172, r: 20 }
       },
       {
-        id: 'market-roof-flag-flip',
-        targetId: 'market-roof-flag',
-        kind: 'flip',
-        label: 'Rooftop pennant reversed',
-        changes: { flipX: true },
-        zone: { x: 332, y: 84, rx: 28, ry: 22 },
-        marker: { x: 332, y: 84, r: 24 }
-      },
-      {
-        id: 'market-stall-awning-color',
-        targetId: 'stall-2',
-        kind: 'color',
-        label: 'Stall awning color changed',
-        changes: { stripeColorA: '#467c72' },
-        zone: { x: 178, y: 248, rx: 52, ry: 20 },
-        marker: { x: 178, y: 248, r: 30 }
-      },
-      {
-        id: 'market-jars-count',
-        targetId: 'market-jars',
-        kind: 'count',
-        label: 'Quay spice jars count',
-        changes: { count: 2 },
-        zone: { x: 252, y: 284, rx: 24, ry: 20 },
-        marker: { x: 252, y: 284, r: 22 }
-      },
-      {
         id: 'market-silk-lantern-size',
         targetId: 'lantern-center-silk',
         kind: 'size',
@@ -568,15 +627,6 @@
         changes: { scale: 1.5 },
         zone: { x: 358, y: 214, rx: 22, ry: 26 },
         marker: { x: 358, y: 214, r: 24 }
-      },
-      {
-        id: 'market-boat-center-reflection',
-        targetId: 'canal-boat-center',
-        kind: 'reflection',
-        label: 'Merchant boat reflection missing',
-        changes: { reflection: false },
-        zone: { x: 324, y: 484, rx: 64, ry: 28 },
-        marker: { x: 324, y: 486, r: 32 }
       }
     ]
   };

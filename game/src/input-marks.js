@@ -19,8 +19,17 @@
       ledger: 0,
       tonight: 0
     },
+    loupe: {
+      active: false,
+      side: null,
+      x: 0,
+      y: 0,
+      fixed: false
+    },
 
     bindCanvases: function (leftCanvas, rightCanvas, onPanelClick) {
+      var self = this;
+
       function attach(canvas, side) {
         canvas.addEventListener('pointerdown', function (ev) {
           if (ev.button !== 0) return;
@@ -30,16 +39,51 @@
           }
           onPanelClick(side, pt.x, pt.y);
         });
+
+        canvas.addEventListener('pointermove', function (ev) {
+          if (self.loupe.fixed) return;
+          var pt = clientToLogical(canvas, ev.clientX, ev.clientY);
+          if (pt.x < 0 || pt.y < 0 || pt.x > TH.CONFIG.panelWidth || pt.y > TH.CONFIG.panelHeight) {
+            if (self.loupe.side === side) self.loupe.active = false;
+            return;
+          }
+          self.loupe.active = true;
+          self.loupe.side = side;
+          self.loupe.x = pt.x;
+          self.loupe.y = pt.y;
+        });
+
+        canvas.addEventListener('pointerleave', function () {
+          if (self.loupe.fixed) return;
+          if (self.loupe.side === side) {
+            self.loupe.active = false;
+          }
+        });
       }
 
       attach(leftCanvas, 'ledger');
       attach(rightCanvas, 'tonight');
     },
 
+    setFixedLoupe: function (side, x, y) {
+      this.loupe.active = true;
+      this.loupe.side = side;
+      this.loupe.x = x;
+      this.loupe.y = y;
+      this.loupe.fixed = true;
+    },
+
+    clearLoupe: function () {
+      this.loupe.active = false;
+      this.loupe.side = null;
+      this.loupe.fixed = false;
+    },
+
     reset: function () {
       this.wrongMarks = [];
       this.shakes.ledger = 0;
       this.shakes.tonight = 0;
+      this.clearLoupe();
     },
 
     addWrongMark: function (panelSide, x, y, nowMs) {
@@ -122,6 +166,38 @@
         ctx.moveTo(m.x + tickIn, m.y);
         ctx.lineTo(m.x + tickOut, m.y);
         ctx.stroke();
+
+        // Numbered cream archival inspection stamp at ring top-right edge (both panels)
+        var stampR = 11.5;
+        var diag = (ringR + 2) * 0.7071;
+        var sx = Math.min(TH.CONFIG.panelWidth - stampR - 4, Math.max(stampR + 4, m.x + diag));
+        var sy = Math.min(TH.CONFIG.panelHeight - stampR - 4, Math.max(stampR + 4, m.y - diag));
+
+        ctx.fillStyle = 'rgba(9, 17, 31, 0.55)';
+        ctx.beginPath();
+        ctx.arc(sx + 1.4, sy + 1.6, stampR + 0.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#f6eedb';
+        ctx.beginPath();
+        ctx.arc(sx, sy, stampR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#132136';
+        ctx.lineWidth = 2.0;
+        ctx.stroke();
+
+        ctx.strokeStyle = '#c84b36';
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.arc(sx, sy, stampR - 2.4, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#132136';
+        ctx.font = 'bold 12px "Courier New", Courier, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(i + 1), sx, sy + 0.5);
 
         // Expanding discovery burst during first 450ms
         if (age < 450 && typeof fixedPulse !== 'number') {
@@ -213,6 +289,139 @@
         ctx.restore();
       }
       this.wrongMarks = active;
+    },
+
+    drawLoupe: function (ctx, baseCanvas, side, lw, lh, isModalOpen) {
+      if (!this.loupe.active || this.loupe.side !== side) return;
+      if (isModalOpen && !this.loupe.fixed) return;
+
+      var lx = this.loupe.x;
+      var ly = this.loupe.y;
+      var r = 52;
+      var zoom = 1.6;
+      var handleAngle = Math.PI * 0.27;
+      var cosA = Math.cos(handleAngle);
+      var sinA = Math.sin(handleAngle);
+
+      ctx.save();
+
+      // 1. Turned wooden handle with brass collar extending to lower-right
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.rotate(handleAngle);
+
+      // Handle drop shadow
+      ctx.fillStyle = 'rgba(6, 14, 22, 0.48)';
+      ctx.beginPath();
+      ctx.roundRect(r + 3, -6, 48, 16, 6);
+      ctx.fill();
+
+      // Brass neck ferrule
+      ctx.fillStyle = '#b8892e';
+      ctx.fillRect(r + 1, -6.5, 11, 13);
+      ctx.strokeStyle = '#132136';
+      ctx.lineWidth = 1.8;
+      ctx.strokeRect(r + 1, -6.5, 11, 13);
+
+      // Dark walnut grip
+      var gripGrad = ctx.createLinearGradient(0, -7, 0, 7);
+      gripGrad.addColorStop(0, '#5e4332');
+      gripGrad.addColorStop(0.5, '#342319');
+      gripGrad.addColorStop(1, '#1d130d');
+      ctx.fillStyle = gripGrad;
+      ctx.beginPath();
+      ctx.roundRect(r + 11, -7.5, 38, 15, [2, 7, 7, 2]);
+      ctx.fill();
+      ctx.strokeStyle = '#101b24';
+      ctx.lineWidth = 2.0;
+      ctx.stroke();
+
+      // Brass pommel cap
+      ctx.fillStyle = '#d9b155';
+      ctx.beginPath();
+      ctx.arc(r + 47, 0, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#132136';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.restore();
+
+      // 2. Outer bezel drop shadow
+      ctx.fillStyle = 'rgba(6, 14, 22, 0.45)';
+      ctx.beginPath();
+      ctx.arc(lx + 3, ly + 4, r + 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 3. Magnified lens interior (~1.6x clip of panel buffer)
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(lx, ly, r, 0, Math.PI * 2);
+      ctx.clip();
+
+      ctx.fillStyle = TH.CONFIG.palette.inkDeep;
+      ctx.fillRect(lx - r, ly - r, r * 2, r * 2);
+
+      if (baseCanvas) {
+        ctx.drawImage(
+          baseCanvas,
+          0,
+          0,
+          baseCanvas.width,
+          baseCanvas.height,
+          lx - lx * zoom,
+          ly - ly * zoom,
+          lw * zoom,
+          lh * zoom
+        );
+      }
+
+      // Subtle optical glass sheen & edge depth
+      var lensGrad = ctx.createRadialGradient(lx - r * 0.3, ly - r * 0.3, r * 0.1, lx, ly, r);
+      lensGrad.addColorStop(0, 'rgba(255, 250, 232, 0.16)');
+      lensGrad.addColorStop(0.72, 'rgba(255, 250, 232, 0)');
+      lensGrad.addColorStop(1, 'rgba(12, 24, 34, 0.28)');
+      ctx.fillStyle = lensGrad;
+      ctx.fillRect(lx - r, ly - r, r * 2, r * 2);
+
+      // Curved top-left specular arc
+      ctx.strokeStyle = 'rgba(255, 250, 232, 0.42)';
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(lx, ly, r - 7, Math.PI * 1.12, Math.PI * 1.44);
+      ctx.stroke();
+
+      ctx.restore();
+
+      // 4. Antique brass ring bezel
+      ctx.strokeStyle = '#132136';
+      ctx.lineWidth = 9.5;
+      ctx.beginPath();
+      ctx.arc(lx, ly, r + 2, 0, Math.PI * 2);
+      ctx.stroke();
+
+      var brassGrad = ctx.createLinearGradient(
+        lx - r * cosA,
+        ly - r * sinA,
+        lx + r * cosA,
+        ly + r * sinA
+      );
+      brassGrad.addColorStop(0, '#edd07c');
+      brassGrad.addColorStop(0.45, '#c79739');
+      brassGrad.addColorStop(1, '#7c5918');
+      ctx.strokeStyle = brassGrad;
+      ctx.lineWidth = 5.5;
+      ctx.beginPath();
+      ctx.arc(lx, ly, r + 2, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255, 246, 214, 0.72)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(lx, ly, r - 0.5, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.restore();
     }
   };
 })(window);

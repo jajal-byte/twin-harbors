@@ -14,13 +14,14 @@
     seed: 303,
     horizonY: 396,
     backdrop: {
-      skyTop: '#060c18',
-      skyMid: '#0d192d',
-      skyHorizon: '#1c3a4f',
-      waterTop: '#134454',
-      waterMid: '#0c303e',
-      waterBottom: '#071b24',
-      mistAlpha: 0.2
+      skyTop: '#18343e',
+      skyMid: '#24464f',
+      skyHorizon: '#395758',
+      horizonGlow: 'rgba(206, 156, 92, 0.24)',
+      waterTop: '#21545f',
+      waterMid: '#18404b',
+      waterBottom: '#102d36',
+      mistAlpha: 0.22
     },
     elements: [
       {
@@ -88,7 +89,8 @@
         radius: 23,
         phase: 0.28,
         color: '#f5efdb',
-        haloColor: 'rgba(220, 232, 232, 0.16)',
+        cutColor: '#1d3c46',
+        haloColor: 'rgba(240, 232, 206, 0.18)',
         scale: 1
       },
       {
@@ -100,7 +102,7 @@
         y: 146,
         width: 142,
         height: 16,
-        color: 'rgba(28, 56, 76, 0.45)',
+        color: 'rgba(58, 92, 94, 0.44)',
         scale: 1
       },
       // Distant sea headland
@@ -111,7 +113,7 @@
         layer: 3,
         x: 0,
         y: 396,
-        color: '#0e1f33',
+        color: '#1a333d',
         points: [
           [0, 396], [0, 366], [72, 358], [150, 370], [450, 362], [534, 352], [580, 364], [580, 396]
         ]
@@ -124,10 +126,24 @@
         layer: 4,
         x: 0,
         y: 396,
-        color: '#112236',
+        color: '#1f3b45',
         points: [
           [0, 412], [0, 378], [46, 354], [96, 326], [116, 310],
           [476, 310], [516, 336], [552, 376], [580, 396], [580, 412]
+        ]
+      },
+      // Cliff strata ledge accent
+      {
+        id: 'obs-cliff-crags',
+        name: 'Cliff Strata Crags',
+        type: 'hills',
+        layer: 4,
+        x: 0,
+        y: 396,
+        color: '#2b4c56',
+        points: [
+          [56, 396], [88, 358], [136, 352], [220, 364], [340, 354],
+          [458, 350], [516, 368], [548, 396]
         ]
       },
       // Left Library Wing
@@ -140,9 +156,9 @@
         y: 232,
         width: 112,
         height: 82,
-        wallColor: '#1b2e47',
-        roofColor: '#28415e',
-        trimColor: '#d4cab4',
+        wallColor: '#23404c',
+        roofColor: '#345662',
+        trimColor: '#e2d6bc',
         roofStyle: 'gable',
         chimney: false,
         reflection: false
@@ -173,9 +189,9 @@
         y: 314,
         radius: 56,
         drumHeight: 62,
-        domeColor: '#2b4764',
-        drumColor: '#1e334f',
-        trimColor: '#dfd5be',
+        domeColor: '#325c66',
+        drumColor: '#24424e',
+        trimColor: '#e6d8bc',
         hasTelescope: true,
         flipX: false,
         scale: 1
@@ -227,9 +243,9 @@
         y: 258,
         width: 60,
         height: 56,
-        wallColor: '#182b42',
-        roofColor: '#253c57',
-        trimColor: '#cfc5ae',
+        wallColor: '#203b47',
+        roofColor: '#2e4e5a',
+        trimColor: '#dfd3b8',
         roofStyle: 'flat',
         chimney: true,
         reflection: false
@@ -254,9 +270,9 @@
         y: 314,
         radius: 34,
         drumHeight: 42,
-        domeColor: '#2c4a66',
-        drumColor: '#1b2f48',
-        trimColor: '#dfd5be',
+        domeColor: '#345f69',
+        drumColor: '#213d49',
+        trimColor: '#e6d8bc',
         hasTelescope: false,
         flipX: false,
         scale: 1
@@ -284,8 +300,8 @@
         width: 392,
         height: 36,
         arches: 7,
-        wallColor: '#1a2d45',
-        trimColor: '#d4cab4'
+        wallColor: '#223e4a',
+        trimColor: '#e2d4b8'
       },
 
       // Courtyard Instruments & Terrace Props
@@ -296,7 +312,7 @@
         layer: 8,
         x: 196,
         y: 315,
-        ringColor: '#e6dcc5',
+        ringColor: '#d9a44a',
         shadow: true,
         scale: 1
       },
@@ -307,10 +323,10 @@
         layer: 8,
         x: 386,
         y: 315,
-        tubeColor: '#e8dfc9',
+        tubeColor: '#e8d9b8',
         flipX: false,
         shadow: true,
-        scale: 1
+        scale: 1.12
       },
       {
         id: 'obs-lamp-left',
@@ -344,7 +360,7 @@
       { id: 'obs-cypress-2', name: 'West Cliff Cypress 2', type: 'cypress', layer: 8, x: 96, y: 332, height: 48, width: 13, color: '#153845', scale: 1 },
       { id: 'obs-cypress-3', name: 'East Cliff Cypress', type: 'cypress', layer: 8, x: 512, y: 344, height: 58, width: 15, color: '#11303d', scale: 1 },
 
-      // Lower Waterfront Landing & Night Ferry out in the Bay
+      // Lower Waterfront Landing & Bay Ferry
       {
         id: 'obs-landing-pier',
         name: 'Cliff Landing Jetty',
@@ -354,10 +370,12 @@
         y: 416,
         width: 146,
         deckHeight: 12,
-        pilingCount: 4,
-        deckColor: '#303747',
-        beamColor: '#1c2433',
-        highlightColor: '#607085'
+        pilingCount: 6,
+        crossBracing: true,
+        pilingReflections: true,
+        deckColor: '#453d36',
+        beamColor: '#252a2e',
+        highlightColor: '#8c7f6c'
       },
       {
         id: 'obs-landing-lamp',
@@ -380,30 +398,93 @@
         x: 214,
         y: 472,
         width: 84,
-        hullColor: '#234257',
-        trimColor: '#e4dac4',
-        sailColor: '#d2c8b4',
+        hullColor: '#254856',
+        trimColor: '#ebe0c8',
+        sailColor: '#dfd3b8',
         flipX: true,
         reflection: true,
         scale: 0.82
       },
       {
         id: 'obs-bay-ferry',
-        name: 'Distant Night Ferry',
+        name: 'Distant Bay Ferry',
         type: 'ferry',
         layer: 9,
         x: 454,
         y: 462,
         width: 164,
         height: 58,
-        hullColor: '#16273d',
-        stripeColor: '#a8514a',
-        cabinColor: '#eae1cc',
-        funnelColor: '#233d59',
+        hullColor: '#1d3642',
+        stripeColor: '#c84b36',
+        cabinColor: '#f2e8d2',
+        funnelColor: '#2d4f5d',
         windowLit: true,
         flipX: false,
         reflection: true,
         scale: 0.84
+      },
+      // Bay water reflection streaks under jetty, cliff lamps & moonlight (identical both panels)
+      {
+        id: 'obs-bay-water-details',
+        name: 'Bay & Jetty Water Reflections',
+        type: 'water-details',
+        layer: 8,
+        streaks: [
+          { x: 66, y: 440, width: 32, height: 58, color: '#0d2630', alpha: 0.36 },
+          { x: 128, y: 446, width: 24, height: 76, color: '#f5e4bc', alpha: 0.3 },
+          { x: 294, y: 414, width: 42, height: 84, color: '#dce8e4', alpha: 0.14 },
+          { x: 356, y: 426, width: 26, height: 72, color: '#f5e4bc', alpha: 0.16 },
+          { x: 506, y: 410, width: 34, height: 92, color: '#f6eed6', alpha: 0.22 }
+        ]
+      },
+      // Foreground coastal rock outcrops framing lower corners (identical both panels)
+      {
+        id: 'obs-fg-rocks-left',
+        name: 'West Shore Rocks',
+        type: 'hills',
+        layer: 11,
+        x: 0,
+        y: 540,
+        color: '#152b34',
+        points: [
+          [0, 540], [0, 480], [22, 476], [48, 490], [74, 496], [104, 514], [142, 526], [176, 540]
+        ]
+      },
+      {
+        id: 'obs-fg-rocks-left-ridge',
+        name: 'West Shore Rock Ridge',
+        type: 'hills',
+        layer: 11,
+        x: 0,
+        y: 540,
+        color: '#254550',
+        points: [
+          [0, 540], [0, 502], [28, 494], [58, 508], [94, 522], [126, 540]
+        ]
+      },
+      {
+        id: 'obs-fg-rocks-right',
+        name: 'East Shore Rocks',
+        type: 'hills',
+        layer: 11,
+        x: 0,
+        y: 540,
+        color: '#152b34',
+        points: [
+          [466, 540], [496, 526], [526, 508], [550, 490], [580, 482], [580, 540]
+        ]
+      },
+      {
+        id: 'obs-fg-rocks-right-ridge',
+        name: 'East Shore Rock Ridge',
+        type: 'hills',
+        layer: 11,
+        x: 0,
+        y: 540,
+        color: '#254550',
+        points: [
+          [506, 540], [534, 518], [562, 502], [580, 498], [580, 540]
+        ]
       },
       {
         id: 'obs-night-birds',
@@ -471,7 +552,7 @@
         targetId: 'obs-small-dome',
         kind: 'color',
         label: 'Transit dome roof color',
-        changes: { domeColor: '#8d4c47' },
+        changes: { domeColor: '#c84b36' },
         zone: { x: 446, y: 254, rx: 36, ry: 24 },
         marker: { x: 446, y: 254, r: 28 }
       },

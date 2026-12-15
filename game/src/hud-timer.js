@@ -26,6 +26,7 @@
         counter: document.getElementById('hud-counter'),
         score: document.getElementById('hud-score'),
         streak: document.getElementById('hud-streak'),
+        stamps: document.getElementById('hud-stamps'),
         timerFill: document.getElementById('timer-fill'),
         timerClock: document.getElementById('timer-clock'),
         hintBtn: document.getElementById('btn-hint'),
@@ -38,6 +39,8 @@
         completeFolio: document.getElementById('complete-folio'),
         completeTitle: document.getElementById('complete-title'),
         completeStars: document.getElementById('complete-stars'),
+        completeGrade: document.getElementById('complete-grade'),
+        completeFolios: document.getElementById('complete-folios'),
         completeTime: document.getElementById('complete-time'),
         completeAccuracy: document.getElementById('complete-accuracy'),
         completeHints: document.getElementById('complete-hints'),
@@ -154,6 +157,22 @@
         this.els.hintBtn.disabled = state.status !== 'playing' || hintsLeft <= 0 || remain <= 0;
       }
 
+      // Diegetic ledger stamp bar (one box per difference in current scene)
+      if (this.els.stamps && scene) {
+        var diffs = scene.differences || [];
+        var stampsHtml = '';
+        for (var d = 0; d < diffs.length; d++) {
+          var isFound = Boolean(state.foundMap && state.foundMap[diffs[d].id]);
+          stampsHtml +=
+            '<span class="stamp-box' +
+            (isFound ? ' found' : '') +
+            '">' +
+            (isFound ? '\u2713' + (d + 1) : String(d + 1)) +
+            '</span>';
+        }
+        this.els.stamps.innerHTML = stampsHtml;
+      }
+
       // Scene unlock tabs
       if (this.els.sceneTabs) {
         for (var i = 0; i < this.els.sceneTabs.length; i++) {
@@ -183,6 +202,15 @@
         stars = 2;
       }
 
+      var grade = 'C';
+      if (stars === 3 && accuracy >= 90) {
+        grade = 'S';
+      } else if (stars === 3 || (stars === 2 && accuracy >= 80)) {
+        grade = 'A';
+      } else if (stars === 2) {
+        grade = 'B';
+      }
+
       return {
         totalDiffs: total,
         elapsedSec: elapsedSec,
@@ -191,6 +219,7 @@
         hintsUsed: hintsUsed,
         timeBonus: timeBonus,
         stars: stars,
+        grade: grade,
         totalScore: state.score + timeBonus
       };
     },
@@ -221,6 +250,35 @@
         }
         this.els.completeStars.innerHTML = starsHtml;
         this.els.completeStars.setAttribute('aria-label', summary.stars + ' of 3 stars');
+      }
+      if (this.els.completeGrade) {
+        this.els.completeGrade.textContent = summary.grade || 'A';
+      }
+      if (this.els.completeFolios) {
+        var manifest = (TH.CONFIG && TH.CONFIG.sceneManifest) || [];
+        var currentOrder = (scene && scene.order) || 1;
+        var folioHtml = '';
+        for (var f = 0; f < manifest.length; f++) {
+          var item = manifest[f];
+          var cls = 'folio-stamp';
+          var statusText = 'LOCKED';
+          if (item.order <= currentOrder) {
+            cls += ' done';
+            statusText = 'DONE';
+          } else if (item.order === currentOrder + 1) {
+            cls += ' next';
+            statusText = 'NEXT';
+          }
+          folioHtml +=
+            '<span class="' +
+            cls +
+            '">' +
+            item.folio +
+            ' \u00b7 ' +
+            statusText +
+            '</span>';
+        }
+        this.els.completeFolios.innerHTML = folioHtml;
       }
       if (this.els.completeTime) {
         this.els.completeTime.textContent = formatElapsed(summary.elapsedSec);
